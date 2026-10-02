@@ -41,18 +41,19 @@ flowchart TB
         end
     end
 
-    subgraph StorageLayer["영속성 스토리지 (Data & Media)"]
+    subgraph StorageLayer["영속성 스토리지 (Data & Object Storage)"]
         DB[(PostgreSQL 16 DB)]
-        MediaStorage["로컬 볼륨 / 클라우드 오브젝트 스토리지 (Media)"]
+        MinIO["MinIO S3-호환 오브젝트 스토리지 (Media Bucket)"]
     end
 
     ClientDevice <-->|HTTPS| Nginx
     Nginx <-->|Port 3000| AppMonolith
+    Nginx <-->|Port 9000 (Media Proxy)| MinIO
 
     Router <--> LocalAPI
     AdminUI <--> LocalAPI
     LocalAPI <--> DB
-    AdminUI <--> MediaStorage
+    AdminUI <-->|@payloadcms/storage-s3| MinIO
 ```
 
 ### 1-2. 성능 및 로딩 속도 최적화 전략
@@ -177,12 +178,17 @@ erDiagram
 
 ---
 
-## 4. 인프라, 보안 및 배포 아키텍처
+## 4. 인프라, 스토리지 및 배포 아키텍처
 
+* **오브젝트 스토리지 (MinIO S3 Compatible)**:
+  * **자체 호스팅 분산 스토리지**: 외부 유료 클라우드(AWS S3 등) 구독 없이 완전 무료로 서버 내부에서 운영.
+  * **Payload 연동**: `@payloadcms/storage-s3` 플러그인을 사용하여 S3 표준 API(`s3Client`, `forcePathStyle: true`, `endpoint: http://minio:9000`)로 업로드 처리.
+  * **미디어 보안 & 서빙**: Nginx 캐싱 프록시 또는 Next.js Image Optimization 파이프라인을 통해 공개 미디어 URL(`/media/*`)로 고속 서빙.
 * **단일 Docker Compose 환경**:
   * `app`: Next.js 15 + Payload CMS v3 (Node.js 22 LTS)
   * `db`: PostgreSQL 16 Alpine (자동 데이터 백업 볼륨 마운트)
-  * `nginx`: 리버스 프록시 및 Let's Encrypt SSL 자동 갱신
+  * `minio`: MinIO 고성능 S3 호환 오브젝트 스토리지 (미디어 버킷 및 데이터 볼륨)
+  * `nginx`: 리버스 프록시, 미디어 캐시, Let's Encrypt SSL 자동 갱신
 * **소스코드 및 데이터 소유권 귀속**:
   * 발주사 명의의 Git 저장소(GitHub / GitLab / 개인 Git 서버)에 100% 소스코드 커밋.
-  * `.env.example`, `docker-compose.yml`, DB 초기 마이그레이션 스크립트, 관리자 매뉴얼이 포함되어 다른 개발사에서 `docker compose up -d` 한 줄로 5분 내 복원 가능.
+  * `.env.example`, `docker-compose.yml`, DB 초기 마이그레이션 스크립트, MinIO 버킷 초기화 스크립트, 관리자 매뉴얼이 포함되어 다른 개발사에서 `docker compose up -d` 한 줄로 5분 내 복원 가능.

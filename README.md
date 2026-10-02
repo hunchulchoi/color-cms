@@ -22,8 +22,9 @@
 
 ## 🛠️ 권장 기술 스택
 
-- **Core Framework**: [Next.js](https://nextjs.org/) (App Router, React 19, TypeScript)
-- **CMS & Admin**: [Payload CMS v3](https://payloadcms.com/) (Next.js 일체형 Headless CMS)
+- **Core Framework**: [Next.js 15](https://nextjs.org/) (App Router, React 19, TypeScript)
+- **CMS & Admin**: [Payload CMS v3](https://payloadcms.com/) (Next.js 일체형 Headless CMS, Lexical 에디터)
+- **Database**: PostgreSQL 16
+- **Object Storage**: [MinIO](https://min.io/) (자체 호스팅 S3 호환 분산 오브젝트 스토리지, `@payloadcms/storage-s3`)
 - **Styling & UI**: Tailwind CSS, Framer Motion, Lucide Icons, Shadcn UI
-- **Database**: PostgreSQL (Prisma / Drizzle ORM 또는 Payload 내장 Postgres 어댑터)
-- **Infrastructure**: 단일 Docker 컨테이너 배포 (Vercel 또는 저비용 VPS)
+- **Infrastructure**: Docker Compose (App + PostgreSQL + MinIO + Nginx/SSL)
