@@ -13,6 +13,10 @@
   - Nippon Colors, Pantone Color Finder, 컬러 백과사전, 인터랙티브 컬러 성향 퀴즈 등 벤치마킹 및 기능별 UX 설계 방안
 - [02. CMS 솔루션 조사 및 기술 스택 선정 보고서](docs/02-cms-evaluation.md)
   - Payload CMS (v3) vs Strapi (v5) vs Directus 비교 분석, Ghost/Webflow 제외 사유, 최종 권장 아키텍처 및 인프라 설계
+- [03. 시스템 아키텍처 및 개발 설계 문서](docs/03-development-design.md)
+  - Next.js 15 + Payload CMS v3 일체형 모놀리스 아키텍처, 데이터 모델(컬렉션), 4대 핵심 기능 상세 구현 명세
+- [04. WBS 태스크 분할 및 작업 명세서](docs/04-task-breakdown.md)
+  - 6개 모듈 및 24개 세부 Task 정의, 인수 조건(Acceptance Criteria), 배포/인수인계 일정 계획
 
 ---
 
