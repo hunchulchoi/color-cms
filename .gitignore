@@ -12,3 +12,7 @@ dist/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Generated state
+*.tsbuildinfo
+media/

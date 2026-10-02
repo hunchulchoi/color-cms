@@ -32,8 +32,6 @@ npx --yes pnpm@10.30.3 dev
   - Next.js 15 + Payload CMS v3 일체형 모놀리스 아키텍처, 데이터 모델(컬렉션), 4대 핵심 기능 상세 구현 명세
 - [04. WBS 태스크 분할 및 작업 명세서](docs/04-task-breakdown.md)
   - 6개 모듈 및 24개 세부 Task 정의, 인수 조건(Acceptance Criteria), 배포/인수인계 일정 계획
-- [05. 디자인 시스템 가이드 (CDS: Culture Design System)](docs/05-design-system-guide.md)
-  - 토스 TDS Mobile 기반 리디자인, Royal Iris(#4F46E5) 브랜드 팔레트, 모바일 최적화 컴포넌트(FixedBottomCTA, SearchField, ColorCard, QuizOptionCard) 규격
 
 ---
 
