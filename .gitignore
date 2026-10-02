@@ -1,0 +1,14 @@
+# Environment variables
+.env
+.env*.local
+
+# Node modules & build
+node_modules/
+.next/
+out/
+build/
+dist/
+
+# OS files
+.DS_Store
+Thumbs.db
