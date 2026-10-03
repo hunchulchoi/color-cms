@@ -329,6 +329,96 @@ p {
   letter-spacing: 0;
   font-size: 13px;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy > * {
+    animation: hero-reveal 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .hero-copy > .eyebrow {
+    animation-delay: 80ms;
+  }
+  .hero-copy > h1 {
+    animation-delay: 180ms;
+  }
+  .hero-copy > p {
+    animation-delay: 300ms;
+  }
+  .hero-actions {
+    animation-delay: 420ms;
+  }
+  .hero-footnote {
+    animation-delay: 540ms;
+  }
+  .hero-art {
+    animation: hero-art-reveal 1100ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+  }
+  .disc-green {
+    animation: hero-drift-green 14s ease-in-out -2s infinite;
+  }
+  .disc-yellow {
+    animation: hero-drift-yellow 17s ease-in-out -5s infinite;
+  }
+  .disc-peach {
+    animation: hero-drift-peach 12s ease-in-out -3s infinite;
+  }
+  .hero-art .art-label,
+  .hero-art .art-caption {
+    animation: hero-reveal 850ms cubic-bezier(0.22, 1, 0.36, 1) 650ms both;
+  }
+  .hero-actions svg {
+    transition: transform 250ms ease;
+  }
+  .hero-actions a:hover svg,
+  .hero-actions a:focus-visible svg {
+    transform: translateX(3px);
+  }
+}
+@keyframes hero-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes hero-art-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes hero-drift-green {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(10px, 12px) scale(1.025);
+  }
+}
+@keyframes hero-drift-yellow {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-12px, -10px) scale(1.04);
+  }
+}
+@keyframes hero-drift-peach {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(8px, -14px) scale(0.98);
+  }
+}
 .archive-strip {
   border-block: 1px solid var(--line);
   background: #edece5;
