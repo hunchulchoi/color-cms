@@ -4,7 +4,6 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { s3Storage } from '@payloadcms/storage-s3'
 import { ko } from '@payloadcms/translations/languages/ko'
-import { en } from '@payloadcms/translations/languages/en'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { Users } from './collections/Users'
@@ -24,7 +23,7 @@ export default buildConfig({
   secret: required('PAYLOAD_SECRET'),
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || 'http://127.0.0.1:3100',
   admin: { user: 'users', importMap: { baseDir: dirname } },
-  i18n: { supportedLanguages: { ko, en }, fallbackLanguage: 'ko' },
+  i18n: { supportedLanguages: { ko }, fallbackLanguage: 'ko' },
   collections: [
     Users,
     Media,

@@ -16,7 +16,11 @@ export const Dictionary: CollectionConfig = {
     beforeValidate: [
       ({ data, originalDoc }) => {
         if (!data) return data
-        const doc = { ...originalDoc, ...data }
+        const doc = {
+          ...originalDoc,
+          ...data,
+          colorCode: { ...originalDoc?.colorCode, ...data.colorCode },
+        }
         if (doc.colorCode?.hex && hexValidator(doc.colorCode.hex) === true) {
           data.colorCode = {
             ...originalDoc?.colorCode,
@@ -61,7 +65,8 @@ export const Dictionary: CollectionConfig = {
           type: 'text',
           required: true,
           label: 'HEX',
-          validate: hexValidator,
+          validate: (value: string | null | undefined) =>
+            value ? hexValidator(value) : 'HEX 코드를 입력하세요.',
         },
         {
           name: 'rgb',

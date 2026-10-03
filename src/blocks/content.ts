@@ -78,7 +78,8 @@ export const Outlink: Block = {
       type: 'text',
       required: true,
       label: '링크',
-      validate: urlValidator,
+      validate: (value: string | null | undefined) =>
+        value ? urlValidator(value) : '링크를 입력하세요.',
     },
     { name: 'description', type: 'textarea', label: '설명' },
   ],

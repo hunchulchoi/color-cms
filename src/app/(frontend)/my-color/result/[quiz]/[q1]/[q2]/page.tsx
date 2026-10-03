@@ -17,6 +17,14 @@ export async function generateMetadata({ params }: Props) {
       title: result ? `나의 컬러는 ${result.resultColor.term}` : '색의 기록',
       description: result?.resultMessage,
       type: 'website',
+      images: [
+        {
+          url: `/api/quiz/share?${new URLSearchParams(p)}`,
+          width: 1200,
+          height: 630,
+          alt: '나의 컬러 결과',
+        },
+      ],
     },
   }
 }

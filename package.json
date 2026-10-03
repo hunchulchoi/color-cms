@@ -19,7 +19,10 @@
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
     "test:smoke": "payload run scripts/smoke.ts",
-    "seed:demo": "payload run scripts/seed-demo.ts"
+    "seed:demo": "payload run scripts/seed-demo.ts",
+    "test:browser": "playwright test",
+    "test:content": "payload run scripts/test-content.ts",
+    "test:admin": "payload run scripts/test-admin.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.90.2",
@@ -41,6 +44,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",
     "@next/eslint-plugin-next": "15.4.11",
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.2.0",

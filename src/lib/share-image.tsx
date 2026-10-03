@@ -1,17 +1,5 @@
 import { ImageResponse } from 'next/og'
-import { findQuizResult } from '@/lib/content'
-export const runtime = 'nodejs'
-export const alt = '나의 컬러 결과'
-export const size = { width: 1200, height: 630 }
-export const contentType = 'image/png'
-export default async function Image({
-  params,
-}: {
-  params: Promise<{ quiz: string; q1: string; q2: string }>
-}) {
-  const p = await params
-  const result = await findQuizResult(p.quiz, p.q1, p.q2)
-  const hex = result?.resultColor.colorCode.hex || '#E9E5DD'
+export function shareImage(hex: string) {
   return new ImageResponse(
     <div
       style={{
@@ -49,6 +37,6 @@ export default async function Image({
         <span style={{ fontSize: 30, marginTop: 28 }}>{hex}</span>
       </div>
     </div>,
-    size,
+    { width: 1200, height: 630 },
   )
 }

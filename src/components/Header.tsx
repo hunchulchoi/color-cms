@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { MobileMenu } from './MobileMenu'
 const navigation = [
   { href: '/dictionary', label: '컬러 사전' },
   { href: '/my-color', label: '나의 컬러 찾기' },
@@ -26,18 +27,7 @@ export function Header() {
             </Link>
           ))}
         </nav>
-        <details className="mobile-menu">
-          <summary aria-label="메뉴 열기">
-            메뉴 <span aria-hidden="true">＋</span>
-          </summary>
-          <nav aria-label="모바일 주 메뉴">
-            {navigation.map((item) => (
-              <Link key={item.href} href={item.href}>
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </details>
+        <MobileMenu items={navigation} />
         <Link href="/my-color" className="header-cta">
           나의 색 만나기 <span aria-hidden="true">↗</span>
         </Link>

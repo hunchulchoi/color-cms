@@ -16,3 +16,7 @@ Thumbs.db
 # Generated state
 *.tsbuildinfo
 media/
+
+# Browser verification artifacts
+test-results/
+playwright-report/

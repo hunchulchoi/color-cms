@@ -63,6 +63,9 @@ export function QuizExperience({ quiz }: { quiz: QuizModel }) {
             animate={{ opacity: 1, x: 0 }}
             exit={reducedMotion ? undefined : { opacity: 0, x: -35 }}
             transition={{ duration: 0.25 }}
+            onAnimationComplete={() => {
+              if (step !== 'intro') heading.current?.focus()
+            }}
           >
             {step === 'intro' ? (
               <>

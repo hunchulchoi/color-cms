@@ -49,7 +49,8 @@ export const linksField: Field = {
       type: 'text',
       required: true,
       label: '외부 링크',
-      validate: urlValidator,
+      validate: (value: string | null | undefined) =>
+        value ? urlValidator(value) : '링크를 입력하세요.',
     },
     { name: 'sourceName', type: 'text', label: '출처' },
   ],
