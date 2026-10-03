@@ -37,7 +37,7 @@ export default buildConfig({
   editor: lexicalEditor(),
   db: postgresAdapter({
     pool: { connectionString: required('DATABASE_URL') },
-    push: process.env.NODE_ENV !== 'production',
+    push: process.env.PAYLOAD_DB_PUSH !== 'false',
   }),
   sharp,
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
