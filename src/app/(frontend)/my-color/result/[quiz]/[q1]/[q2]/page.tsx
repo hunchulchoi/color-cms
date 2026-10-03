@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { findQuizResult } from '@/lib/content'
 import { CopyButton } from '@/components/CopyButton'
 import { ShareButton } from '@/components/ShareButton'
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 type Props = { params: Promise<{ quiz: string; q1: string; q2: string }> }
 export async function generateMetadata({ params }: Props) {
   const p = await params

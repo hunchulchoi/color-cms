@@ -1,6 +1,6 @@
 import { findColors } from '@/lib/content'
 import { DictionarySearch } from '@/components/DictionarySearch'
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 export const metadata = {
   title: '컬러 사전 | 색의 기록',
   description: '색 이름, 키워드와 초성으로 나만의 컬러를 찾아보세요.',

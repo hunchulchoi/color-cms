@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Search, X, ArrowRight } from 'lucide-react'
 import { ColorCard, type ColorSummary } from './ColorCard'
 type Results = {
@@ -16,12 +17,17 @@ export function DictionarySearch({
   initial: Results
   initialQuery: string
 }) {
+  const router = useRouter()
   const [query, setQuery] = useState(initialQuery)
   const [page, setPage] = useState(1)
   const [results, setResults] = useState(initial)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [focused, setFocused] = useState(false)
+  const [active, setActive] = useState(-1)
   const first = useRef(true)
+  const suggestions = query.trim() ? results.docs.slice(0, 6) : []
+  const showSuggestions = focused && suggestions.length > 0
   useEffect(() => {
     if (first.current) {
       first.current = false
@@ -39,7 +45,17 @@ export function DictionarySearch({
         if (!response.ok)
           throw new Error('검색 결과를 불러오지 못했습니다. 다시 시도해주세요.')
         const result: Results = await response.json()
-        if (!controller.signal.aborted) setResults(result)
+        if (controller.signal.aborted) return
+        setResults(result)
+        const params = new URLSearchParams()
+        if (query.trim()) params.set('q', query)
+        if (result.page > 1) params.set('page', String(result.page))
+        const search = params.toString()
+        window.history.replaceState(
+          null,
+          '',
+          `/dictionary${search ? `?${search}` : ''}`,
+        )
       } catch (cause) {
         if (!controller.signal.aborted)
           setError(
@@ -56,11 +72,22 @@ export function DictionarySearch({
       clearTimeout(timer)
     }
   }, [query, page])
+  useEffect(() => {
+    setActive(-1)
+  }, [query])
+  const go = (slug: string) => router.push(`/dictionary/${slug}`)
+  const submit = () => {
+    const target = suggestions[active] || suggestions[0]
+    if (target) go(target.slug)
+  }
   return (
     <>
       <form
         className="dictionary-search"
-        onSubmit={(event) => event.preventDefault()}
+        onSubmit={(event) => {
+          event.preventDefault()
+          submit()
+        }}
         role="search"
       >
         <Search size={22} aria-hidden="true" />
@@ -74,9 +101,29 @@ export function DictionarySearch({
           value={query}
           autoComplete="off"
           placeholder="색 이름, 느낌, 초성으로 검색해보세요"
+          role="combobox"
+          aria-expanded={showSuggestions}
+          aria-controls="search-suggestion-list"
+          aria-activedescendant={
+            active >= 0 ? `search-suggestion-${active}` : undefined
+          }
           onChange={(event) => {
             setQuery(event.target.value)
             setPage(1)
+          }}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onKeyDown={(event) => {
+            if (!suggestions.length) return
+            if (event.key === 'ArrowDown') {
+              event.preventDefault()
+              setActive((active + 1) % suggestions.length)
+            } else if (event.key === 'ArrowUp') {
+              event.preventDefault()
+              setActive(
+                active < 0 ? suggestions.length - 1 : (active - 1) % suggestions.length,
+              )
+            }
           }}
         />
         {query && (
@@ -92,6 +139,37 @@ export function DictionarySearch({
           </button>
         )}
       </form>
+      {showSuggestions && (
+        <ul
+          className="search-dropdown"
+          id="search-suggestion-list"
+          role="listbox"
+          aria-label="검색 추천"
+        >
+          {suggestions.map((color, index) => (
+            <li key={color.id} role="presentation">
+              <button
+                type="button"
+                id={`search-suggestion-${index}`}
+                role="option"
+                aria-selected={active === index}
+                className={active === index ? 'active' : ''}
+                onMouseDown={(event) => event.preventDefault()}
+                onMouseEnter={() => setActive(index)}
+                onClick={() => go(color.slug)}
+              >
+                <i
+                  className="suggestion-swatch"
+                  style={{ backgroundColor: color.colorCode.hex }}
+                  aria-hidden="true"
+                />
+                <span className="suggestion-term">{color.term}</span>
+                <span className="suggestion-hex">{color.colorCode.hex}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="search-suggestions">
         <span>이렇게 찾아보세요</span>
         {['숲', '노을', 'ㅅㅎ', '#D9A38F'].map((word) => (

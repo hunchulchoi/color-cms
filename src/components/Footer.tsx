@@ -13,7 +13,7 @@ export function Footer() {
           <Link href="/pages/about">아카이브 소개</Link>
           <Link href="/pages/faq">자주 묻는 질문</Link>
           <Link href="/pages/use-guide">이용 안내</Link>
-          <Link href="/admin">콘텐츠 관리</Link>
+          <Link href="/pages/sitemap">아카이브 길잡이</Link>
         </nav>
       </div>
       <div className="shell footer-bottom">

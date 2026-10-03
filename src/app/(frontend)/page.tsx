@@ -3,7 +3,7 @@ import { ArrowUpRight, ArrowRight } from 'lucide-react'
 import { cms, findColors } from '@/lib/content'
 import { ColorCard } from '@/components/ColorCard'
 import { StoryCard } from '@/components/StoryCard'
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 export default async function Home() {
   const payload = await cms()
   const [colors, stories, galleries] = await Promise.all([

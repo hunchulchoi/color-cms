@@ -8,6 +8,14 @@ export const metadata: Metadata = {
   ),
   title: '색의 기록 | COLOR ARCHIVE',
   description: '컬러와 문화의 이야기를 담는 공간',
+  openGraph: {
+    title: '색의 기록 | COLOR ARCHIVE',
+    description: '컬러와 문화의 이야기를 담는 공간',
+    siteName: '색의 기록',
+    locale: 'ko_KR',
+    type: 'website',
+  },
+  twitter: { card: 'summary_large_image' },
 }
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

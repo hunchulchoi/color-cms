@@ -5,7 +5,7 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import { findColor, mediaObject, mediaSrc } from '@/lib/content'
 import { CopyButton } from '@/components/CopyButton'
 import { Outlinks } from '@/components/Outlinks'
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 export async function generateMetadata({
   params,
 }: {

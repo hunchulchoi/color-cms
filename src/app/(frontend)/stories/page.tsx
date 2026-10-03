@@ -1,36 +1,68 @@
+import Link from 'next/link'
 import { cms } from '@/lib/content'
 import { normalizeSearch } from '@/lib/color'
 import { StoryCard } from '@/components/StoryCard'
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 export const metadata = {
   title: '색의 이야기 | 색의 기록',
   description: '일상의 장면에서 발견한 색에 관한 이야기.',
 }
+const EXCLUDED = ['안내', '아카이브 소개']
 export default async function StoriesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; page?: string }>
+  searchParams: Promise<{ q?: string; page?: string; category?: string }>
 }) {
   const params = await searchParams
   const query = typeof params.q === 'string' ? params.q.slice(0, 80) : ''
+  const category =
+    typeof params.category === 'string' ? params.category.slice(0, 40) : ''
   const page = Math.max(1, Math.min(1000, Number(params.page) || 1))
   const payload = await cms()
-  const result = await payload.find({
-    collection: 'pages',
-    overrideAccess: false,
-    limit: 12,
-    depth: 0,
-    page: Math.trunc(page),
-    sort: '-createdAt',
-    where: {
-      and: [
-        { category: { not_in: ['안내', '아카이브 소개'] } },
-        ...(query
-          ? [{ searchText: { contains: normalizeSearch(query) } }]
-          : []),
-      ],
-    },
-  })
+  const [result, categoryList] = await Promise.all([
+    payload.find({
+      collection: 'pages',
+      overrideAccess: false,
+      limit: 12,
+      depth: 0,
+      page: Math.trunc(page),
+      sort: '-createdAt',
+      where: {
+        and: [
+          { category: { not_in: EXCLUDED } },
+          ...(category ? [{ category: { equals: category } }] : []),
+          ...(query
+            ? [{ searchText: { contains: normalizeSearch(query) } }]
+            : []),
+        ],
+      },
+    }),
+    payload
+      .find({
+        collection: 'pages',
+        overrideAccess: false,
+        limit: 200,
+        depth: 0,
+        select: { category: true },
+        where: { category: { not_in: EXCLUDED } },
+      })
+      .then(({ docs }) =>
+        [
+          ...new Set(
+            docs
+              .map((doc) => doc.category)
+              .filter((name): name is string => Boolean(name)),
+          ),
+        ].sort((a, b) => a.localeCompare(b, 'ko')),
+      ),
+  ])
+  const filterHref = (value: string) => {
+    const params = new URLSearchParams()
+    if (query) params.set('q', query)
+    if (value) params.set('category', value)
+    const search = params.toString()
+    return `/stories${search ? `?${search}` : ''}`
+  }
   return (
     <main className="shell page-main">
       <div className="page-heading">
@@ -53,10 +85,32 @@ export default async function StoriesPage({
           defaultValue={query}
           placeholder="제목, 태그, 본문으로 검색"
         />
+        {category && <input type="hidden" name="category" value={category} />}
         <button className="button" type="submit">
           검색
         </button>
       </form>
+      {categoryList.length > 0 && (
+        <nav className="gallery-filter" aria-label="이야기 카테고리">
+          <Link
+            className={!category ? 'active' : ''}
+            aria-current={!category ? 'true' : undefined}
+            href={filterHref('')}
+          >
+            전체 <span>{result.totalDocs}</span>
+          </Link>
+          {categoryList.map((name) => (
+            <Link
+              key={name}
+              className={category === name ? 'active' : ''}
+              aria-current={category === name ? 'true' : undefined}
+              href={filterHref(name)}
+            >
+              {name}
+            </Link>
+          ))}
+        </nav>
+      )}
       <p className="story-result-count">{result.totalDocs}개의 이야기</p>
       <div className="story-grid">
         {result.docs.map((page, index) => (
@@ -73,7 +127,7 @@ export default async function StoriesPage({
         <nav className="pagination" aria-label="이야기 페이지">
           {result.hasPrevPage && (
             <a
-              href={`/stories?q=${encodeURIComponent(query)}&page=${page - 1}`}
+              href={`/stories?q=${encodeURIComponent(query)}&category=${encodeURIComponent(category)}&page=${page - 1}`}
             >
               이전
             </a>
@@ -83,7 +137,7 @@ export default async function StoriesPage({
           </span>
           {result.hasNextPage && (
             <a
-              href={`/stories?q=${encodeURIComponent(query)}&page=${page + 1}`}
+              href={`/stories?q=${encodeURIComponent(query)}&category=${encodeURIComponent(category)}&page=${page + 1}`}
             >
               다음
             </a>

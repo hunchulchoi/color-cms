@@ -23,7 +23,15 @@ function required(name: string): string {
 export default buildConfig({
   secret: required('PAYLOAD_SECRET'),
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || 'http://127.0.0.1:3100',
-  admin: { user: 'users', importMap: { baseDir: dirname } },
+  admin: {
+    user: 'users',
+    importMap: { baseDir: dirname },
+    meta: {
+      title: '색의 기록 관리자',
+      titleSuffix: '· 색의 기록',
+      description: '색의 기록 콘텐츠를 관리하는 관리자 화면입니다.',
+    },
+  },
   i18n: { supportedLanguages: { ko }, fallbackLanguage: 'ko' },
   collections: [
     Users,

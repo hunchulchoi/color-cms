@@ -1,6 +1,6 @@
 import { cms } from '@/lib/content'
 import { GalleryExperience } from '@/components/GalleryExperience'
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 export const metadata = {
   title: '컬러 갤러리 | 색의 기록',
   description: '일상과 자연, 컬러 스터디에서 발견한 색의 장면들.',

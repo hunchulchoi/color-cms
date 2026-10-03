@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { cms } from '@/lib/content'
 import { PageBlocks } from '@/components/PageBlocks'
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 async function pageBySlug(slug: string) {
   const payload = await cms()
   const pages = await payload.find({

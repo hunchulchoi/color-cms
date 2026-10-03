@@ -99,7 +99,7 @@ export function GalleryExperience({
       </div>
       {items.length === 0 && (
         <div className="empty-state">
-          <h2>이 카테고리의 장면을 준비하고 있어요.</h2>
+          <p>이 카테고리의 장면을 준비하고 있어요.</p>
         </div>
       )}
       <dialog

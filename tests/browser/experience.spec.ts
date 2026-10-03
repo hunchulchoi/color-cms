@@ -32,7 +32,7 @@ test('dictionary search supports aliases, initials, empty results and copying', 
 }) => {
   await context.grantPermissions(['clipboard-write', 'clipboard-read'])
   await page.goto('/dictionary')
-  const search = page.getByRole('searchbox', { name: '컬러 사전 검색' })
+  const search = page.getByRole('combobox', { name: '컬러 사전 검색' })
   await search.fill('ㅅㅎ')
   await expect(page.locator('.color-card')).toHaveCount(1)
   await expect(page.locator('.color-card')).toContainText('심해 블루')

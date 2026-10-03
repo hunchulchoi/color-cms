@@ -74,7 +74,7 @@ p {
 .eyebrow,
 .number-label {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.4;
   letter-spacing: 1.7px;
   font-weight: 600;
@@ -160,7 +160,7 @@ p {
 }
 .wordmark small {
   display: block;
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 2.2px;
   font-weight: 400;
   margin-top: 4px;
@@ -244,11 +244,11 @@ p {
   flex-direction: column;
   gap: 5px;
   margin-top: 59px;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
 }
 .hero-footnote > span:first-child {
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 2px;
 }
 .hero-art {
@@ -295,14 +295,14 @@ p {
 }
 .art-label {
   position: absolute;
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 1.4px;
   padding: 7px 12px;
   background: #f7f6f2ce;
 }
 .art-label small {
   display: block;
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.4px;
 }
 .label-green {
@@ -320,7 +320,7 @@ p {
   right: 25px;
   display: flex;
   justify-content: space-between;
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 1.2px;
 }
 .art-caption > span:last-child {
@@ -340,7 +340,7 @@ p {
   min-height: 68px;
 }
 .archive-strip span:first-child {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--green);
   flex-shrink: 0;
 }
@@ -397,7 +397,7 @@ p {
   position: absolute;
   top: 12px;
   left: 14px;
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 1px;
   background: #ffffffbd;
   padding: 2px 5px;
@@ -425,7 +425,7 @@ p {
   letter-spacing: -0.4px;
 }
 .color-card-meta > span {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted);
   font-family: monospace;
   white-space: nowrap;
@@ -450,7 +450,7 @@ p {
   margin-top: 37px;
   padding-top: 22px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 .archive-counts strong {
   color: var(--green);
@@ -488,7 +488,7 @@ p {
   position: absolute;
   right: 0;
   top: 26px;
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 1.5px;
   color: #7e8775;
 }
@@ -534,7 +534,7 @@ p {
 .story-visual > span:first-child {
   position: relative;
   z-index: 1;
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 1.5px;
   background: #292d284a;
   padding: 4px 8px;
@@ -571,7 +571,7 @@ p {
 }
 .story-category {
   display: block;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--green);
   margin: 17px 0 8px;
 }
@@ -623,20 +623,20 @@ p {
 }
 .footer-logo span {
   display: block;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 400;
   letter-spacing: 2px;
   margin-top: 3px;
 }
 .footer-grid p {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   margin-top: 17px;
 }
 .footer-grid nav {
   display: flex;
   gap: 24px;
-  font-size: 10px;
+  font-size: 11px;
   align-items: flex-start;
   padding-top: 8px;
 }
@@ -645,7 +645,7 @@ p {
   justify-content: space-between;
   gap: 20px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   border-top: 1px solid #d8dace;
   padding-top: 20px;
   margin-top: 37px;
@@ -679,7 +679,7 @@ p {
   position: absolute;
   right: 0;
   top: 5px;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted);
   letter-spacing: 1px;
 }
@@ -717,7 +717,7 @@ p {
   gap: 14px;
   margin: 16px 0 38px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   flex-wrap: wrap;
 }
 .search-suggestions button {
@@ -742,7 +742,7 @@ p {
   font-weight: 500;
 }
 .results-heading span {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
 }
 .empty-state {
@@ -786,7 +786,7 @@ p {
   display: flex;
   align-items: center;
   gap: 15px;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   padding-block: 27px;
 }
@@ -807,7 +807,7 @@ p {
   align-self: flex-start;
   padding: 4px 9px;
   background: #fff9;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 1px;
 }
 .detail-swatch span:last-child {
@@ -833,7 +833,7 @@ p {
   margin: 20px 0;
 }
 .aliases > span {
-  font-size: 10px;
+  font-size: 11px;
   padding: 4px 9px;
   border: 1px solid var(--line);
   color: var(--muted);
@@ -853,7 +853,7 @@ p {
 }
 .copy-control button > span:first-child {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 .copy-control strong {
   font-family: monospace;
@@ -865,7 +865,7 @@ p {
   display: block;
   color: var(--green);
   min-height: 10px;
-  font-size: 10px;
+  font-size: 11px;
 }
 .detail-body {
   padding-block: 60px 70px;
@@ -926,7 +926,7 @@ p {
   background: #efefe8;
 }
 .outlink-card > span:first-child {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
 }
 .outlink-card h3 {
@@ -935,7 +935,7 @@ p {
   margin: 14px 0 24px;
 }
 .outlink-footer {
-  font-size: 10px;
+  font-size: 11px;
   display: flex;
   justify-content: space-between;
 }
@@ -995,7 +995,7 @@ p {
 }
 .quiz-note {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   margin-top: 17px;
 }
@@ -1056,7 +1056,7 @@ p {
   gap: 30px;
   color: var(--green);
   margin-bottom: 35px;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 1px;
 }
 .quiz-progress > div {
@@ -1123,7 +1123,7 @@ p {
 }
 .quiz-disclaimer {
   text-align: center;
-  font-size: 10px;
+  font-size: 11px;
   color: #8c9385;
   padding-block: 20px;
 }
@@ -1198,7 +1198,7 @@ p {
 .result-swatch span {
   width: fit-content;
   background: #fff9;
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 1px;
   padding: 4px 8px;
 }
@@ -1238,7 +1238,7 @@ p {
   flex-direction: column;
 }
 .share-control > span {
-  font-size: 10px;
+  font-size: 11px;
   margin-top: 8px;
   color: var(--green);
 }
@@ -1263,12 +1263,12 @@ p {
   border-color: var(--green);
 }
 .gallery-filter button > span {
-  font-size: 9px;
+  font-size: 11px;
   margin-left: 6px;
 }
 .gallery-count {
   margin-left: auto;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
 }
 .gallery-grid {
@@ -1309,7 +1309,7 @@ p {
 .gallery-card-category {
   display: block;
   color: var(--green);
-  font-size: 9px;
+  font-size: 11px;
   margin-top: 16px;
 }
 .gallery-card h2 {
@@ -1414,7 +1414,7 @@ p {
   font-size: 13px;
 }
 .story-result-count {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   margin-bottom: 25px;
 }
@@ -1709,7 +1709,7 @@ p {
     gap: 12px;
   }
   .hero-footnote > span:last-child {
-    font-size: 9px;
+    font-size: 11px;
   }
   .hero-art {
     min-height: 0;
@@ -1738,7 +1738,7 @@ p {
     max-width: 235px;
   }
   .section-top > .text-link {
-    font-size: 10px;
+    font-size: 11px;
     flex-shrink: 0;
     gap: 4px;
   }
@@ -1757,10 +1757,10 @@ p {
     font-size: 13px;
   }
   .color-card-meta > span {
-    font-size: 8px;
+    font-size: 11px;
   }
   .color-card > p {
-    font-size: 10px;
+    font-size: 11px;
   }
   .archive-counts {
     gap: 20px;
@@ -1770,7 +1770,7 @@ p {
     font-size: 18px;
   }
   .archive-counts span {
-    font-size: 9px;
+    font-size: 11px;
   }
   .quiz-feature-inner {
     grid-template-columns: 1fr;
@@ -1797,7 +1797,7 @@ p {
     font-size: 31px;
   }
   .feature-index {
-    font-size: 7px;
+    font-size: 11px;
   }
   .story-grid {
     grid-template-columns: 1fr;
@@ -1876,7 +1876,7 @@ p {
     font-size: 34px;
   }
   .detail-copy .eyebrow {
-    font-size: 9px;
+    font-size: 11px;
   }
   .detail-body {
     padding-block: 35px 45px;
@@ -1909,7 +1909,7 @@ p {
     font-size: 33px;
   }
   .quiz-note {
-    font-size: 9px;
+    font-size: 11px;
   }
   .quiz-panel {
     padding-top: 30px;
@@ -1937,7 +1937,7 @@ p {
     font-size: 11px;
   }
   .quiz-disclaimer {
-    font-size: 9px;
+    font-size: 11px;
   }
   .quiz-calculating h2 {
     font-size: 21px;
@@ -1972,7 +1972,7 @@ p {
     padding-block: 15px;
   }
   .gallery-filter button {
-    font-size: 10px;
+    font-size: 11px;
     padding: 7px 13px;
   }
   .gallery-count {
@@ -1986,10 +1986,10 @@ p {
     font-size: 13px;
   }
   .gallery-card p {
-    font-size: 10px;
+    font-size: 11px;
   }
   .gallery-card-category {
-    font-size: 8px;
+    font-size: 11px;
   }
   .gallery-expand {
     height: 24px;
@@ -2074,4 +2074,58 @@ p {
     animation: none !important;
     transition: none !important;
   }
+}
+.footer-grid nav a,
+.footer-bottom a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding-block: 6px;
+}
+.gallery-filter a {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  font-size: 11px;
+  padding: 8px 18px;
+}
+.gallery-filter a.active {
+  color: white;
+  background: var(--green);
+  border-color: var(--green);
+}
+.gallery-filter a > span {
+  font-size: 9px;
+  margin-left: 6px;
+}
+.search-dropdown {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #b8beb0;
+  background: #fffefa;
+  margin-top: 8px;
+}
+.search-dropdown button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 22px;
+  text-align: left;
+}
+.search-dropdown button.active {
+  background: #eaeae2;
+}
+.suggestion-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.suggestion-term {
+  flex: 1;
+  font-size: 14px;
+}
+.suggestion-hex {
+  color: var(--muted);
+  font-size: 11px;
 }
