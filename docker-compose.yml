@@ -20,6 +20,13 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      # ISR 페이지 prerender가 빌드 타임에 실제 DB를 읽으므로 호스트 네트워크로
+      # 빌드한다 (공유 postgres는 호스트에 5432로 퍼블리시되어 있음).
+      network: host
+      args:
+        DATABASE_URL: ${DATABASE_URL:?DATABASE_URL required}
+        PAYLOAD_SECRET: ${PAYLOAD_SECRET:?PAYLOAD_SECRET required}
+        NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:-https://color-cms.devfor.link}
     environment:
       NODE_ENV: production
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:?PAYLOAD_SECRET required}
