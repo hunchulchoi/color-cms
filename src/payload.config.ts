@@ -6,6 +6,7 @@ import { s3Storage } from '@payloadcms/storage-s3'
 import { ko } from '@payloadcms/translations/languages/ko'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
+import { migrations } from './migrations'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
@@ -37,7 +38,8 @@ export default buildConfig({
   editor: lexicalEditor(),
   db: postgresAdapter({
     pool: { connectionString: required('DATABASE_URL') },
-    push: process.env.PAYLOAD_DB_PUSH !== 'false',
+    prodMigrations: migrations,
+    push: process.env.NODE_ENV !== 'production',
   }),
   sharp,
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },

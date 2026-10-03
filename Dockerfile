@@ -11,7 +11,6 @@ RUN pnpm install --frozen-lockfile
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1 \
-    PAYLOAD_DB_PUSH=false \
     PAYLOAD_SECRET=build-only-placeholder \
     DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build \
     S3_ENDPOINT=http://127.0.0.1:9000 \
