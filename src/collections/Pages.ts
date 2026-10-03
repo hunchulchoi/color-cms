@@ -10,6 +10,7 @@ import {
   validatePublishedContent,
 } from '../lib/visual/validate'
 import { saveVisualPage } from '../endpoints/save-visual-page'
+import { restorePageVersion } from '../endpoints/restore-page-version'
 export const Pages: CollectionConfig = {
   slug: 'pages',
   labels: { singular: '페이지', plural: '페이지' },
@@ -24,11 +25,17 @@ export const Pages: CollectionConfig = {
             Component: '/components/admin/PageEditorView#PageEditorView',
             tab: { label: '시각 편집' },
           },
+          version: {
+            Component: '/components/admin/PageVersionView#PageVersionView',
+          },
+          versions: {
+            Component: '/components/admin/PageVersionsView#PageVersionsView',
+          },
         },
       },
     },
   },
-  endpoints: [saveVisualPage],
+  endpoints: [saveVisualPage, restorePageVersion],
   access: contentAccess,
   versions: { drafts: true, maxPerDoc: 20 },
   hooks: {

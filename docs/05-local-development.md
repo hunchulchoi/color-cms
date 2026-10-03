@@ -52,6 +52,8 @@ npx --yes pnpm@10.30.3 test:smoke
 
 이 작업 환경의 Payload 검사에는 `NODE_ENV=production node --env-file=.env.test.local node_modules/payload/bin.js run scripts/test-content.ts`처럼 환경 파일을 명시한다. production 모드는 자동 스키마 변경을 막는다.
 
+PC 시각 편집기 회귀 검사는 `NODE_ENV=production SMOKE_BASE_URL=http://127.0.0.1:3101 node --env-file=.env.test.local node_modules/payload/bin.js run scripts/test-editor-regressions.ts`로 실행한다. 테스트 서버·DB는 로컬 전용이어야 하고 Chrome이 설치되어 있어야 한다. 쿠키 인증을 검사하므로 앱 빌드와 실행의 `NEXT_PUBLIC_SERVER_URL`은 검사 서버 주소와 같아야 한다. 기존 앱이 실행 중이면 별도 디렉터리에서 빌드해 `.next` 충돌을 피한다.
+
 ## 배포 준비와 제한
 
 현재 `Dockerfile`과 Compose의 app 서비스는 개발 서버용이다. DB/MinIO 및 버킷 초기화는 검증했지만 전체 app/nginx 컨테이너 실행은 Docker 디스크 부족으로 검증하지 못했다. 운영 배포 전에 프로덕션 이미지, DB migration, 백업 및 복구 절차를 준비해야 한다. 다른 프로젝트 이미지나 볼륨은 정리하지 않았다.

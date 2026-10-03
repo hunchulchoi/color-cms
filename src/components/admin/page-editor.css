@@ -1,3 +1,9 @@
+/* The full-screen studio provides its own navigation back to the page list. */
+body:has(.page-studio) .app-header,
+body:has(.page-studio) .nav,
+body:has(.page-studio) .nav-toggler {
+  display: none;
+}
 .page-studio {
   position: fixed;
   inset: 0;
@@ -17,6 +23,7 @@
   --puck-color-azure-08: #dfe5d9;
   --puck-color-azure-09: #edf0e8;
   --puck-color-azure-10: #f5f7f2;
+  --puck-font-family: Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 }
 .editor-topbar {
   display: flex;

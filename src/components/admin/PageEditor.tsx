@@ -1,9 +1,16 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  createContext,
+  useContext,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Puck, createUsePuck, type Field } from '@puckeditor/core'
+import { Puck, createUsePuck, useGetPuck, type Field } from '@puckeditor/core'
 import {
   ArrowLeft,
   Copy,
@@ -18,7 +25,9 @@ import type { Media } from '@/payload-types'
 import { createVisualConfig } from '@/lib/visual/config'
 import type { VisualConfig, VisualData } from '@/lib/visual/types'
 import { MediaField } from './MediaField'
-import '@puckeditor/core/puck.css'
+import { PreviewFrame } from './PreviewFrame'
+import { useDraftSaveShortcut } from './useDraftSaveShortcut'
+import '@puckeditor/core/no-external.css'
 import './page-editor.css'
 
 const media: Field<Media | null> = {
@@ -118,72 +127,6 @@ const dictionary = {
   'layout-maximize': '넓게 보기',
 }
 
-function PreviewFrame({
-  children,
-  document: frameDocument,
-}: {
-  children: React.ReactNode
-  document?: Document
-}) {
-  const [ready, setReady] = useState(false)
-  const [failed, setFailed] = useState(false)
-  useEffect(() => {
-    if (!frameDocument) return
-    const controller = new AbortController()
-    const links: HTMLLinkElement[] = []
-    frameDocument.documentElement.lang = 'ko'
-    void (async () => {
-      try {
-        const response = await fetch('/', { signal: controller.signal })
-        if (!response.ok) throw new Error('style-source')
-        const html = new DOMParser().parseFromString(
-          await response.text(),
-          'text/html',
-        )
-        const sources = Array.from(
-          html.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
-        )
-          .map((link) => link.getAttribute('href'))
-          .filter((href): href is string => Boolean(href))
-        if (!sources.length) throw new Error('styles-missing')
-        await Promise.all(
-          sources.map(
-            (href) =>
-              new Promise<void>((resolve, reject) => {
-                const link = frameDocument.createElement('link')
-                link.rel = 'stylesheet'
-                link.href = href
-                link.onload = () => resolve()
-                link.onerror = () => reject(new Error('style-load'))
-                links.push(link)
-                frameDocument.head.appendChild(link)
-              }),
-          ),
-        )
-        if (!controller.signal.aborted) setReady(true)
-      } catch {
-        if (!controller.signal.aborted) setFailed(true)
-      }
-    })()
-    return () => {
-      controller.abort()
-      links.forEach((link) => link.remove())
-    }
-  }, [frameDocument])
-  return (
-    <>
-      {!ready && (
-        <div style={{ padding: 40, fontFamily: 'sans-serif' }} role="status">
-          {failed
-            ? '미리보기 스타일을 불러오지 못했습니다. 화면을 새로고침해주세요.'
-            : '페이지 미리보기를 준비하고 있습니다…'}
-        </div>
-      )}
-      <div style={{ visibility: ready ? 'visible' : 'hidden' }}>{children}</div>
-    </>
-  )
-}
-
 type EditorProps = {
   initialData: VisualData
   id?: number
@@ -201,6 +144,27 @@ type HeaderProps = {
   onDuplicate: () => Promise<void>
 }
 
+const EditorSaveContext = createContext<Pick<
+  HeaderProps,
+  'busy' | 'onSave'
+> | null>(null)
+
+function EditorPreviewFrame({
+  children,
+  document,
+}: {
+  children: React.ReactNode
+  document?: Document
+}) {
+  const { busy, onSave } = useContext(EditorSaveContext)!
+  const getEditor = useGetPuck()
+  const save = useCallback(() => {
+    if (!busy) void onSave(getEditor().appState.data as VisualData, 'draft')
+  }, [busy, getEditor, onSave])
+  useDraftSaveShortcut(document || null, save)
+  return <PreviewFrame document={document}>{children}</PreviewFrame>
+}
+
 function EditorHeader({
   id,
   status,
@@ -212,21 +176,13 @@ function EditorHeader({
   onDuplicate,
 }: HeaderProps) {
   const editor = useEditor((state) => state)
+  const getEditor = useGetPuck()
   const data = editor.appState.data
   const settings = data.root.props
   const save = useCallback(() => {
-    if (!busy) void onSave(data, 'draft')
-  }, [busy, data, onSave])
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
-        event.preventDefault()
-        save()
-      }
-    }
-    window.addEventListener('keydown', listener)
-    return () => window.removeEventListener('keydown', listener)
-  }, [save])
+    if (!busy) void onSave(getEditor().appState.data as VisualData, 'draft')
+  }, [busy, getEditor, onSave])
+  useDraftSaveShortcut(undefined, save)
   const leave = (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (
       dirty &&
@@ -441,43 +397,45 @@ export function PageEditor({
   return (
     <div className="page-studio" data-busy={busy}>
       <div inert={busy}>
-        <Puck
-          config={config}
-          data={initialData}
-          height="calc(100dvh - 28px)"
-          dictionary={dictionary}
-          iframe={{
-            enabled: true,
-            syncHostStyles: false,
-            waitForStyles: false,
-          }}
-          viewports={[
-            { width: 1280, icon: 'Monitor', label: 'PC' },
-            { width: 768, icon: 'Tablet', label: '태블릿' },
-            { width: 375, icon: 'Smartphone', label: '모바일' },
-          ]}
-          onChange={(data) => {
-            latest.current = data
-            setDirty(JSON.stringify(data) !== baseline.current)
-            setMessage('')
-            setError(false)
-          }}
-          overrides={{
-            header: () => (
-              <EditorHeader
-                id={id}
-                status={status}
-                dirty={dirty}
-                busy={busy}
-                message={message}
-                error={error}
-                onSave={save}
-                onDuplicate={duplicate}
-              />
-            ),
-            iframe: PreviewFrame,
-          }}
-        />
+        <EditorSaveContext.Provider value={{ busy, onSave: save }}>
+          <Puck
+            config={config}
+            data={initialData}
+            height="calc(100dvh - 28px)"
+            dictionary={dictionary}
+            iframe={{
+              enabled: true,
+              syncHostStyles: false,
+              waitForStyles: false,
+            }}
+            viewports={[
+              { width: 1280, icon: 'Monitor', label: 'PC' },
+              { width: 768, icon: 'Tablet', label: '태블릿' },
+              { width: 375, icon: 'Smartphone', label: '모바일' },
+            ]}
+            onChange={(data) => {
+              latest.current = data
+              setDirty(JSON.stringify(data) !== baseline.current)
+              setMessage('')
+              setError(false)
+            }}
+            overrides={{
+              header: () => (
+                <EditorHeader
+                  id={id}
+                  status={status}
+                  dirty={dirty}
+                  busy={busy}
+                  message={message}
+                  error={error}
+                  onSave={save}
+                  onDuplicate={duplicate}
+                />
+              ),
+              iframe: EditorPreviewFrame,
+            }}
+          />
+        </EditorSaveContext.Provider>
       </div>
       <div className="editor-footer-hint">
         요소를 끌어 페이지에 추가하거나, 화면의 텍스트를 클릭해 수정하세요.

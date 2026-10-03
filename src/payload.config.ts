@@ -25,6 +25,10 @@ export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || 'http://127.0.0.1:3100',
   admin: {
     user: 'users',
+    timezones: {
+      defaultTimezone: 'Asia/Seoul',
+      supportedTimezones: [{ label: '한국 표준시 (KST)', value: 'Asia/Seoul' }],
+    },
     importMap: { baseDir: dirname },
     meta: {
       title: '색의 기록 관리자',
