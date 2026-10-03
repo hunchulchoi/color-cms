@@ -14,6 +14,10 @@ export function Footer() {
           <Link href="/pages/faq">자주 묻는 질문</Link>
           <Link href="/pages/use-guide">이용 안내</Link>
           <Link href="/pages/sitemap">아카이브 길잡이</Link>
+          <Link href="/admin">콘텐츠 관리</Link>
+          <Link className="demo-login" href="/demo-login">
+            데모 로그인
+          </Link>
         </nav>
       </div>
       <div className="shell footer-bottom">

@@ -52,3 +52,7 @@
 - **#42 갤러리 빈 상태**: 빈 상태 문구를 보조 텍스트 크기로 변경.
 
 코드 수정은 로컬 프로덕션 빌드와 Playwright 12건(1건 선택적 생략)으로 검증했다. 라이브 반영에는 재배포가 필요하다.
+
+## 데모 로그인 (2026-10-03 추가)
+
+지원용 데모 요청에 따라 관리자 진입을 다시 노출했다. 푸터에 '콘텐츠 관리'(/admin)와 '데모 로그인'(/demo-login) 링크를 두고, /demo-login은 `DEMO_ADMIN_EMAIL`/`DEMO_ADMIN_PASSWORD`(기본 demo@colorarchive.local / demo1234)로 서버 측 로그인 후 세션 쿠키를 설정해 /admin 대시보드로 바로 이동한다. 데모 계정은 `pnpm payload run scripts/create-demo-admin.ts`로 생성·갱신한다.
