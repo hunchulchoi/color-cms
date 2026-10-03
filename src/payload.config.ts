@@ -30,6 +30,11 @@ export default buildConfig({
       title: '색의 기록 관리자',
       titleSuffix: '· 색의 기록',
       description: '색의 기록 콘텐츠를 관리하는 관리자 화면입니다.',
+      openGraph: {
+        title: '색의 기록 관리자',
+        description: '색의 기록 콘텐츠를 관리하는 관리자 화면입니다.',
+        siteName: '색의 기록',
+      },
     },
   },
   i18n: { supportedLanguages: { ko }, fallbackLanguage: 'ko' },
