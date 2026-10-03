@@ -206,6 +206,15 @@ export interface Page {
         id?: string | null;
       }[]
     | null;
+  visualContent?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   blocks?:
     | (
         | {
@@ -584,6 +593,7 @@ export interface PagesSelect<T extends boolean = true> {
         tag?: T;
         id?: T;
       };
+  visualContent?: T;
   blocks?:
     | T
     | {

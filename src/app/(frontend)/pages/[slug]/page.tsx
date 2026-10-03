@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { cms } from '@/lib/content'
 import { PageBlocks } from '@/components/PageBlocks'
+import { VisualContent } from '@/components/VisualContent'
+import type { VisualData } from '@/lib/visual/types'
 export const revalidate = 60
 async function pageBySlug(slug: string) {
   const payload = await cms()
@@ -58,7 +60,11 @@ export default async function ContentPage({
           </div>
         ) : null}
       </header>
-      <PageBlocks blocks={page.blocks} />
+      {page.visualContent ? (
+        <VisualContent data={page.visualContent as unknown as VisualData} />
+      ) : (
+        <PageBlocks blocks={page.blocks} />
+      )}
       <div className="detail-return">
         <Link className="text-link" href="/stories">
           ← 색의 이야기 둘러보기

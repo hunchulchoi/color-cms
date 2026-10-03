@@ -22,7 +22,8 @@
     "seed:demo": "payload run scripts/seed-demo.ts",
     "test:browser": "playwright test",
     "test:content": "payload run scripts/test-content.ts",
-    "test:admin": "payload run scripts/test-admin.ts"
+    "test:admin": "payload run scripts/test-admin.ts",
+    "test:visual": "payload run scripts/test-visual-editor.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.90.2",
@@ -30,6 +31,7 @@
     "@payloadcms/richtext-lexical": "3.90.2",
     "@payloadcms/storage-s3": "3.90.2",
     "@payloadcms/translations": "3.90.2",
+    "@puckeditor/core": "0.23.0",
     "clsx": "^2.1.1",
     "framer-motion": "^12.43.0",
     "graphql": "^16.11.0",
@@ -38,6 +40,7 @@
     "payload": "3.90.2",
     "react": "19.2.4",
     "react-dom": "19.2.4",
+    "sanitize-html": "^2.18.0",
     "sharp": "^0.34.5",
     "tailwind-merge": "^3.0.0"
   },
@@ -49,6 +52,7 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@types/sanitize-html": "^2.16.2",
     "@typescript-eslint/eslint-plugin": "^8.0.0",
     "@typescript-eslint/parser": "^8.0.0",
     "eslint": "^9.0.0",

@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '../../../public/visual-content.css';
 :root {
   --paper: #f7f6f2;
   --ink: #292d28;

@@ -20,6 +20,7 @@ const securityHeaders = [
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
       "connect-src 'self' https:",
+      "frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com",
       "frame-ancestors 'self'",
       "base-uri 'self'",
       "form-action 'self'",

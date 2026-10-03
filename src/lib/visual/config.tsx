@@ -1,0 +1,405 @@
+import type { Field } from '@puckeditor/core'
+import NextImage from 'next/image'
+import type { Media } from '@/payload-types'
+import { mediaSrc } from '@/lib/media'
+import { embedURL } from '@/lib/video'
+import type { VisualConfig } from './types'
+
+const colorField: Field<string> = { type: 'text', label: '컬러 (#RRGGBB)' }
+const mediaField: Field<Media | null> = {
+  type: 'external',
+  label: '미디어 선택',
+  fetchList: async () => [],
+}
+const text = (label: string): Field<string> => ({
+  type: 'text',
+  label,
+  contentEditable: true,
+})
+const number = (label: string, min: number, max: number): Field<number> => ({
+  type: 'number',
+  label,
+  min,
+  max,
+})
+
+export function createVisualConfig(
+  media: Field<Media | null> = mediaField,
+  color: Field<string> = colorField,
+): VisualConfig {
+  return {
+    categories: {
+      content: {
+        title: '콘텐츠',
+        components: ['Hero', 'Body', 'Image', 'Gallery', 'Link'],
+      },
+      layout: { title: '레이아웃', components: ['Columns', 'Spacer'] },
+    },
+    root: {
+      label: '페이지 설정',
+      fields: {
+        title: { type: 'text', label: '페이지 제목' },
+        slug: { type: 'text', label: 'URL 이름' },
+        category: { type: 'text', label: '카테고리' },
+        layoutType: {
+          type: 'select',
+          label: '디자인 템플릿',
+          options: [
+            { label: '헤드라인·그리드', value: 'layout-hero-grid' },
+            { label: '아티클', value: 'layout-split-article' },
+            { label: '비주얼 쇼케이스', value: 'layout-visual-showcase' },
+            { label: '타임라인', value: 'layout-timeline' },
+          ],
+        },
+        tags: { type: 'text', label: '태그 (쉼표로 구분)' },
+        metaTitle: { type: 'text', label: '검색 제목' },
+        metaDescription: { type: 'textarea', label: '검색 설명' },
+      },
+      render: ({ children, title, category, layoutType }) => (
+        <main className={`shell content-page ${layoutType}`}>
+          <div className="breadcrumb">홈 / {category || '아카이브'}</div>
+          <header className="content-heading">
+            <span className="eyebrow">{category || 'JOURNAL'}</span>
+            <h1>{title || '새 페이지'}</h1>
+          </header>
+          <div className="visual-content">{children}</div>
+        </main>
+      ),
+    },
+    components: {
+      Hero: {
+        label: '헤드라인',
+        fields: {
+          headline: text('헤드라인'),
+          subtitle: {
+            type: 'textarea',
+            label: '소개 문구',
+            contentEditable: true,
+          },
+          eyebrow: text('작은 제목'),
+          image: media,
+          backgroundColor: { ...color, label: '배경 컬러' },
+          textColor: { ...color, label: '글자 컬러' },
+          align: {
+            type: 'radio',
+            label: '정렬',
+            options: [
+              { label: '왼쪽', value: 'left' },
+              { label: '가운데', value: 'center' },
+              { label: '오른쪽', value: 'right' },
+            ],
+          },
+          headlineSize: number('제목 크기', 20, 80),
+          padding: number('안쪽 여백', 0, 120),
+        },
+        defaultProps: {
+          headline: '새로운 색의 이야기',
+          subtitle: '당신의 이야기를 이곳에 적어주세요.',
+          eyebrow: 'COLOR ARCHIVE JOURNAL',
+          image: null,
+          backgroundColor: '#E8E7DE',
+          textColor: '#292D28',
+          align: 'left',
+          padding: 52,
+          headlineSize: 38,
+        },
+        render: ({
+          headline,
+          subtitle,
+          eyebrow,
+          image,
+          backgroundColor,
+          textColor,
+          align,
+          padding,
+          headlineSize,
+        }) => (
+          <section
+            className="content-hero visual-hero"
+            style={
+              {
+                backgroundColor,
+                color: textColor,
+                textAlign: align,
+                '--visual-padding': `${padding}px`,
+              } as React.CSSProperties
+            }
+          >
+            <div>
+              <span className="eyebrow" style={{ color: textColor }}>
+                {eyebrow}
+              </span>
+              <h2
+                style={
+                  {
+                    '--visual-heading-size': `${headlineSize}px`,
+                  } as React.CSSProperties
+                }
+              >
+                {headline}
+              </h2>
+              <p style={{ color: textColor }}>{subtitle}</p>
+            </div>
+            {image && (
+              <NextImage
+                sizes="(max-width: 640px) 100vw, 50vw"
+                src={mediaSrc(image)}
+                alt={image.alt}
+                width={image.width || 800}
+                height={image.height || 600}
+              />
+            )}
+          </section>
+        ),
+      },
+      Body: {
+        label: '본문',
+        fields: {
+          content: { type: 'richtext', label: '본문', contentEditable: true },
+          textColor: { ...color, label: '글자 컬러' },
+          backgroundColor: { ...color, label: '배경 컬러' },
+          fontSize: number('글자 크기', 12, 36),
+          padding: number('안쪽 여백', 0, 120),
+        },
+        defaultProps: {
+          content: '<p>이곳을 클릭하고 이야기를 적어보세요.</p>',
+          textColor: '#292D28',
+          backgroundColor: '#F7F6F2',
+          fontSize: 16,
+          padding: 0,
+        },
+        render: ({
+          content,
+          textColor,
+          backgroundColor,
+          fontSize,
+          padding,
+        }) => (
+          <section
+            className="prose visual-body"
+            style={
+              {
+                color: textColor,
+                backgroundColor,
+                fontSize,
+                '--visual-padding': `${padding}px`,
+              } as React.CSSProperties
+            }
+          >
+            {content}
+          </section>
+        ),
+      },
+      Image: {
+        label: '이미지·영상',
+        fields: {
+          media,
+          caption: text('캡션'),
+          height: number('높이 (0: 원본 비율)', 0, 900),
+          fit: {
+            type: 'select',
+            label: '맞춤',
+            options: [
+              { label: '채우기', value: 'cover' },
+              { label: '전체 보기', value: 'contain' },
+            ],
+          },
+          radius: number('모서리 둥글기', 0, 80),
+        },
+        defaultProps: {
+          media: null,
+          caption: '',
+          height: 0,
+          fit: 'cover',
+          radius: 0,
+        },
+        render: ({ media: image, caption, height, fit, radius }) => (
+          <figure className="content-media visual-media">
+            {image ? (
+              image.mimeType?.startsWith('video/') ? (
+                <video
+                  src={mediaSrc(image)}
+                  controls
+                  preload="metadata"
+                  aria-label={image.alt}
+                  style={{
+                    width: '100%',
+                    height: height || 'auto',
+                    objectFit: fit,
+                    borderRadius: radius,
+                  }}
+                />
+              ) : (
+                <NextImage
+                  sizes="(max-width: 640px) 100vw, 50vw"
+                  src={mediaSrc(image)}
+                  alt={image.alt}
+                  width={image.width || 800}
+                  height={image.height || 600}
+                  style={{
+                    width: '100%',
+                    height: height || 'auto',
+                    objectFit: fit,
+                    borderRadius: radius,
+                  }}
+                />
+              )
+            ) : (
+              <div className="visual-image-empty">
+                이미지를 선택하거나 업로드하세요
+              </div>
+            )}
+            <figcaption>{caption}</figcaption>
+          </figure>
+        ),
+      },
+      Gallery: {
+        label: '갤러리·영상 링크',
+        fields: {
+          images: {
+            type: 'array',
+            label: '미디어 목록',
+            arrayFields: { media },
+            getItemSummary: (item) => item.media?.alt || '이미지 선택',
+          },
+          videoURL: { type: 'text', label: 'YouTube·Vimeo 링크' },
+          caption: text('캡션'),
+        },
+        defaultProps: { images: [], videoURL: '', caption: '' },
+        render: ({ images, videoURL, caption }) => {
+          const embed = videoURL ? embedURL(videoURL) : null
+          return (
+            <figure className="content-media">
+              <div className="content-media-grid">
+                {images.map(({ media: item }, index) =>
+                  item ? (
+                    item.mimeType?.startsWith('video/') ? (
+                      <video
+                        key={index}
+                        src={mediaSrc(item)}
+                        controls
+                        preload="metadata"
+                        aria-label={item.alt}
+                      />
+                    ) : (
+                      <NextImage
+                        key={index}
+                        sizes="(max-width: 640px) 100vw, 50vw"
+                        src={mediaSrc(item)}
+                        alt={item.alt}
+                        width={item.width || 800}
+                        height={item.height || 600}
+                      />
+                    )
+                  ) : (
+                    <div key={index} className="visual-image-empty">
+                      이미지 선택
+                    </div>
+                  ),
+                )}
+              </div>
+              {embed && (
+                <iframe
+                  src={embed}
+                  title={
+                    typeof caption === 'string' && caption
+                      ? caption
+                      : '관련 영상'
+                  }
+                  loading="lazy"
+                  allow="fullscreen; picture-in-picture"
+                  allowFullScreen
+                />
+              )}
+              <figcaption>{caption}</figcaption>
+            </figure>
+          )
+        },
+      },
+      Link: {
+        label: '링크 카드',
+        fields: {
+          title: text('제목'),
+          url: { type: 'text', label: '링크 URL' },
+          description: {
+            type: 'textarea',
+            label: '설명',
+            contentEditable: true,
+          },
+          backgroundColor: { ...color, label: '배경 컬러' },
+          textColor: { ...color, label: '글자 컬러' },
+          padding: number('안쪽 여백', 12, 80),
+        },
+        defaultProps: {
+          title: '더 알아보기',
+          url: 'https://example.com',
+          description: '링크를 소개하는 문구를 적어주세요.',
+          backgroundColor: '#EDECE5',
+          textColor: '#292D28',
+          padding: 32,
+        },
+        render: ({
+          title,
+          url,
+          description,
+          backgroundColor,
+          textColor,
+          padding,
+        }) => (
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="content-outlink"
+            style={{ backgroundColor, color: textColor, padding }}
+          >
+            <div>
+              <h2>{title}</h2>
+              <p>{description}</p>
+            </div>
+            <span aria-label="새 창으로 열기">↗</span>
+          </a>
+        ),
+      },
+      Columns: {
+        label: '2단 레이아웃',
+        fields: {
+          left: { type: 'slot' },
+          right: { type: 'slot' },
+          ratio: {
+            type: 'select',
+            label: '열 비율',
+            options: [
+              { label: '1 : 1', value: 'equal' },
+              { label: '2 : 1', value: 'wide-left' },
+              { label: '1 : 2', value: 'wide-right' },
+            ],
+          },
+          gap: number('열 사이 간격', 0, 80),
+        },
+        defaultProps: { left: [], right: [], ratio: 'equal', gap: 24 },
+        render: ({ left: Left, right: Right, ratio, gap }) => (
+          <div
+            className={`visual-columns visual-columns-${ratio}`}
+            style={{ gap }}
+          >
+            <Left />
+            <Right />
+          </div>
+        ),
+      },
+      Spacer: {
+        label: '여백',
+        fields: { height: number('높이', 8, 240) },
+        defaultProps: { height: 48 },
+        render: ({ height }) => (
+          <div
+            className="visual-spacer"
+            style={{ height }}
+            aria-hidden="true"
+          />
+        ),
+      },
+    },
+  }
+}
