@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { cms } from '@/lib/content'
+import { pagePublicPath } from '@/lib/page-model'
 export const revalidate = 3600
 const base = () =>
   (process.env.NEXT_PUBLIC_SERVER_URL || 'http://127.0.0.1:3100').replace(
@@ -31,10 +32,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         depth: 0,
       }),
     ])
-    return [
+    const entries = [
       ...staticRoutes,
       ...pages.docs.map((page) => ({
-        url: `${root}/pages/${page.slug}`,
+        url: `${root}${pagePublicPath(page)}`,
         lastModified: page.updatedAt,
       })),
       ...colors.docs.map((color) => ({
@@ -42,6 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: color.updatedAt,
       })),
     ]
+    return [...new Map(entries.map((entry) => [entry.url, entry])).values()]
   } catch {
     return staticRoutes
   }

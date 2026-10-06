@@ -9,16 +9,19 @@ Node.js 22 이상, Docker, pnpm 10.30.3이 필요하다. 기존 `.env`를 덮어
 ```sh
 npx --yes pnpm@10.30.3 install --frozen-lockfile
 cp .env.example .env
-# .env의 PAYLOAD_SECRET, DB 및 스토리지 비밀번호를 변경한다.
-docker compose up -d db minio minio-init
-npx --yes pnpm@10.30.3 dev
+# .env에 dev.devfor.link의 DB 및 스토리지 접속 정보를 설정한다.
+docker compose -f compose.yaml up -d --build
 ```
 
-웹 http://127.0.0.1:3100 · 관리자 http://127.0.0.1:3100/admin · MinIO 콘솔 http://localhost:9001
+웹 http://127.0.0.1:9080 · 관리자 http://127.0.0.1:9080/admin
+
+Compose는 로컬 DB/MinIO를 만들지 않는다. PostgreSQL은 `dev.devfor.link:5432`, MinIO S3 API는 `http://dev.devfor.link:9000`을 사용한다. 계정·DB명·버킷은 `.env`에 지정한다. 기존 `.env`는 보존한다.
+
+`PAYLOAD_DB_PUSH=false`가 기본값이다. 공유 DB에서는 자동 스키마 변경을 켜지 않는다. 스키마 변경 전 DB를 백업하고 등록된 마이그레이션을 적용한다. 새 빈 DB에서는 `pnpm payload migrate`로 테이블을 생성한다. 기존 DB에서는 먼저 `payload_migrations` 기록을 확인해 이미 적용된 초기 마이그레이션을 재실행하지 않는다.
 
 관리자 첫 접속 시 최초 계정을 생성한다. 모든 관리자 계정에 콘텐츠 관리 권한이 부여되며 공개 API 쓰기는 차단된다. 최초 등록 이후 일반 공개 회원가입은 제공하지 않는다.
 
-개발 서버를 한 번 실행해 테이블을 생성한 다음 데모 데이터를 추가한다.
+테이블 마이그레이션을 적용한 뒤 데모 데이터를 추가한다. 공유 DB에 데모 콘텐츠가 이미 있으면 다시 시드할 필요가 없다.
 
 ```sh
 npx --yes pnpm@10.30.3 seed:demo
@@ -28,13 +31,37 @@ npx --yes pnpm@10.30.3 seed:demo
 
 ## 이 작업 환경
 
-기존 `.env`를 보존하기 위해 별도의 무시된 `.env.test.local`로 로컬 DB/MinIO를 사용했다. 재실행 시 다음 명령을 사용한다.
-
-```sh
-node --env-file=.env.test.local node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3100
-```
+사용자 요청에 따라 `.env`의 원격 개발 DB/MinIO를 사용한다. 앱 소스는 컨테이너 `/app`에 연결되어 코드 변경을 개발 서버가 반영한다. 컨테이너 의존성과 `.next`는 별도 볼륨에 저장된다. 환경변수가 바뀌면 `docker compose -f compose.yaml up -d app`으로 앱을 다시 만든다.
 
 같은 `.next`를 공유하는 개발 서버와 빌드를 동시에 실행하지 않는다.
+
+`INTERNAL_SERVER_URL`은 서버가 사이트 공유 이미지 원본을 가져올 때 사용하는 앱 내부 주소다. Compose에서는 `http://127.0.0.1:3100`으로 지정하며, 방문자용 canonical/metadata 주소는 `NEXT_PUBLIC_SERVER_URL`을 사용한다.
+
+`ENABLE_DEMO_LOGIN` 기본값은 `false`다. 데모 기능을 쓰려면 개발 환경에 `ENABLE_DEMO_LOGIN=true`, `DEMO_ADMIN_EMAIL`, `DEMO_ADMIN_PASSWORD`를 설정한다. 계정은 별도로 존재해야 하며 코드에 기본 비밀번호를 두지 않는다. 공개 푸터 링크는 관리자 푸터 설정에서도 켜야 한다. `NODE_ENV=production`에서는 데모 진입이 차단된다.
+
+## CMS-801~804 공통 설정 적용 기록 (2026-10-06)
+
+사이트 설정·상단 메뉴·푸터와 각 버전 테이블을 다음 순서로 원격 개발 DB에 추가했다.
+
+1. `20261006_031015_cms_site_settings`
+2. `20261006_031727_cms_navigation`
+3. `20261006_032237_cms_footer_settings`
+
+매 단계 전체 DB를 백업하고 트랜잭션에서 기존 `pages`·`_pages_v`의 모든 컬럼을 비교했다. 기존 페이지 24개와 버전 24개는 보존했다. 적용 SQL·결과·`before.dump`는 `/private/tmp/color-cms-backups/20261006-site-settings/`, `20261006-navigation/`, `20261006-footer-settings/`에 있다. 작업용 임시 백업이므로 장기 백업 위치에 별도 보관해야 한다.
+
+마이그레이션 후 `pnpm seed:site`, `pnpm seed:navigation`, `pnpm seed:footer`로 기존 브랜드·메뉴·안내 링크를 초기 발행본으로 등록했다. 세 시드는 기존 설정이 있으면 덮어쓰지 않는다. 푸터 시드는 기존 안내 문서가 빠져 있으면 중단하며 문서 연결을 먼저 정리해야 한다. 기존 DB에서 마이그레이션 기록을 무시한 전체 재실행이나 `down`을 수행하지 않는다. 복구 실행 및 브라우저 운영 검수는 이번 단계에서 수행하지 않았다.
+
+## CMS-901~903 홈 초안 이전 기록 (2026-10-06)
+
+홈 전용 요소는 기존 `visualContent` JSON에 저장하므로 새 DB 컬럼이나 스키마 마이그레이션은 없다. 공개 기본 홈과 관리자 미리보기는 같은 홈 섹션 렌더러를 사용한다. 새 환경의 `seed:screens`는 홈을 기존 디자인의 6개 섹션으로 초안 생성한다.
+
+기존 환경은 DB 전체 백업 후 `pnpm seed:home`을 실행한다. 기존 홈이 수정되지 않은 M7 초기 초안과 일치할 때만 새 섹션으로 이전한다. 이미 수정됐거나 발행된 홈은 덮어쓰지 않는다. 기존 문서의 설정·SEO는 유지하고, 자동 발행하지 않는다.
+
+이번 백업과 기록은 `/private/tmp/color-cms-backups/20261006-home-sections/`의 `before.dump`, `home-before.json`, `non-home-before.json`, `non-home-after.json`, `applied.log`에 있다. 홈을 제외한 기존 페이지의 모든 컬럼은 이전 전후 동일했다. 문서 수 24개는 유지했고 홈 초안 버전 1개가 추가되어 전체 버전은 25개다. 최신 홈 초안은 버전 테이블에 6개 섹션으로 저장되어 있다. 기본 `pages` 행에 이전 내용이 남는 것은 Payload의 초안 저장 방식이며 공개 조회에 초안을 노출하지 않는다.
+
+홈 추천 조회 `/api/home-collection`은 읽기 전용 POST다. 콘텐츠 종류·선정 방식·정렬·카테고리·표시 개수·선택 ID 형식을 검사하고 공개 문서만 조회한다. 수동 추천은 선택 순서를 유지하고 미발행/삭제 항목을 제외한다. 사이트 내부 버튼은 공개 문서 ID로 최신 URL을 계산한다. DB 비밀값과 인프라 환경변수는 홈 콘텐츠에 저장하지 않는다.
+
+홈 기본 스타일의 코드 이전과 정적 검사를 수행했으며 실제 전후 화면 비교·반응형·발행·복구 검수는 별도로 남아 있다. 임시 백업은 장기 운영 백업 위치에 보관해야 한다.
 
 ## 검증
 
@@ -56,8 +83,16 @@ PC 시각 편집기 회귀 검사는 `NODE_ENV=production SMOKE_BASE_URL=http://
 
 ## 배포 준비와 제한
 
-현재 `Dockerfile`과 Compose의 app 서비스는 개발 서버용이다. DB/MinIO 및 버킷 초기화는 검증했지만 전체 app/nginx 컨테이너 실행은 Docker 디스크 부족으로 검증하지 못했다. 운영 배포 전에 프로덕션 이미지, DB migration, 백업 및 복구 절차를 준비해야 한다. 다른 프로젝트 이미지나 볼륨은 정리하지 않았다.
+현재 Compose의 app 서비스는 개발 서버용이며 app/nginx 컨테이너를 실행했다. 운영 배포 전에 프로덕션 이미지, DB migration, 백업 및 복구 절차를 준비해야 한다.
 
 운영에서는 `NEXT_PUBLIC_SERVER_URL`에 실제 HTTPS 도메인을 설정하고 강한 비밀값 및 제한된 스토리지 계정을 사용한다. 비밀번호 재설정 이메일을 보내려면 SMTP 어댑터가 필요하다. 현재 이메일 서비스는 연결하지 않았다. 실 도메인, TLS 인증서, 발주사 저장소 이관은 아직 수행하지 않았다.
 
-PostgreSQL의 `postgres-data`, MinIO의 `minio-data` 볼륨에 데이터가 남는다. `docker compose down -v`는 데이터를 삭제하므로 운영 중 사용하지 않는다. DB와 오브젝트를 함께 백업해야 한다.
+콘텐츠와 미디어는 원격 개발 서버에 저장된다. 앱 Compose 볼륨에는 의존성과 빌드 캐시만 있다. DB와 MinIO 오브젝트를 함께 백업해야 한다.
+
+## CMS-702 데이터 이전 기록 (2026-10-06)
+
+`20261006_023152_cms_page_types`는 기존 문서에 종류·기능 화면 키·포스트 카테고리 관계만 추가한다. 일반 페이지 9개와 포스트 10개로 분류했고, 버전 19개와 기존 문서 필드 전체를 트랜잭션 안에서 비교해 보존했다. 포스트 카테고리 4개를 생성했다. 이전 기록은 DB의 `payload_migrations`에 남긴다.
+
+이번 적용 전 전체 PostgreSQL 백업은 `/private/tmp/color-cms-backups/20261006-page-types/before.dump`에 있다. 이는 작업용 임시 백업이므로 장기 운영 백업 위치로 옮겨 보관해야 한다. 적용 SQL과 결과는 같은 폴더에 있다.
+
+되돌릴 때는 앱을 중지하고 먼저 별도 DB에 백업을 복구한다. 새 유형·카테고리 관계를 제거하는 `down`은 원래 콘텐츠 컬럼을 보존하지만, 이전 후 새로 편집한 분류 정보는 제거한다. 공유 DB에서 자동으로 실행하지 않는다. 이번 작업에서는 복구 실행 및 자동화 테스트를 수행하지 않았다.

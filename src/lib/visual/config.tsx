@@ -4,6 +4,10 @@ import type { Media } from '@/payload-types'
 import { mediaSrc } from '@/lib/media'
 import { embedURL } from '@/lib/video'
 import type { VisualConfig } from './types'
+import { PAGE_TYPE_OPTIONS, SYSTEM_PAGE_OPTIONS } from '../page-model'
+import { FeatureElement } from '@/components/FeatureElement'
+import { FEATURE_DEFAULTS, type FeatureType } from './features'
+import { homeComponents } from './home-config'
 
 const colorField: Field<string> = { type: 'text', label: '컬러 (#RRGGBB)' }
 const mediaField: Field<Media | null> = {
@@ -27,19 +31,86 @@ export function createVisualConfig(
   media: Field<Media | null> = mediaField,
   color: Field<string> = colorField,
 ): VisualConfig {
+  const feature = (
+    kind: FeatureType,
+    label: string,
+  ): VisualConfig['components'][FeatureType] => ({
+    label,
+    fields: {
+      title: { type: 'text', label: '섹션 제목' },
+      description: { type: 'textarea', label: '섹션 소개' },
+      emptyText: { type: 'textarea', label: '빈 결과 안내' },
+      query: { type: 'text', label: '기본 검색어', visible: kind !== 'Quiz' },
+      pageSize: {
+        ...number('페이지당 표시 개수', 1, 48),
+        visible: !['ColorSearch', 'Quiz'].includes(kind),
+      },
+      sort: {
+        type: 'select',
+        label: '목록 정렬',
+        visible: !['ColorSearch', 'Quiz'].includes(kind),
+        options: [
+          { label: '최신 등록순', value: 'newest' },
+          { label: '오래된 등록순', value: 'oldest' },
+          { label: '이름순', value: 'title' },
+        ],
+      },
+      selectedIDs: {
+        type: 'text',
+        label: '선별 콘텐츠',
+        visible: !['ColorSearch', 'Quiz'].includes(kind),
+      },
+      quizSlug: { type: 'text', label: '퀴즈 선택', visible: kind === 'Quiz' },
+    },
+    defaultProps: { ...FEATURE_DEFAULTS },
+    render: (settings) => <FeatureElement kind={kind} settings={settings} />,
+  })
   return {
     categories: {
+      home: {
+        title: '홈 화면 섹션',
+        components: [
+          'HomeHero',
+          'HomeStrip',
+          'HomeCollection',
+          'HomePromotion',
+        ],
+      },
       content: {
         title: '콘텐츠',
         components: ['Hero', 'Body', 'Image', 'Gallery', 'Link'],
       },
       layout: { title: '레이아웃', components: ['Columns', 'Spacer'] },
+      features: {
+        title: '공개 기능·콘텐츠 목록',
+        components: [
+          'ColorSearch',
+          'ColorList',
+          'Quiz',
+          'GalleryFeed',
+          'PostFeed',
+        ],
+      },
     },
     root: {
       label: '페이지 설정',
       fields: {
         title: { type: 'text', label: '페이지 제목' },
         slug: { type: 'text', label: 'URL 이름' },
+        pageType: {
+          type: 'select',
+          label: '페이지 종류',
+          options: PAGE_TYPE_OPTIONS,
+        },
+        systemKey: {
+          type: 'select',
+          label: '연결된 기능 화면',
+          options: [
+            { label: '일반 콘텐츠', value: '' },
+            ...SYSTEM_PAGE_OPTIONS,
+          ],
+        },
+        postCategory: { type: 'text', label: '포스트 카테고리' },
         category: { type: 'text', label: '카테고리' },
         layoutType: {
           type: 'select',
@@ -52,21 +123,51 @@ export function createVisualConfig(
           ],
         },
         tags: { type: 'text', label: '태그 (쉼표로 구분)' },
+        featuredImage: { ...media, label: '대표 이미지' },
         metaTitle: { type: 'text', label: '검색 제목' },
         metaDescription: { type: 'textarea', label: '검색 설명' },
+        ogImage: { ...media, label: '공유 이미지' },
       },
-      render: ({ children, title, category, layoutType }) => (
-        <main className={`shell content-page ${layoutType}`}>
-          <div className="breadcrumb">홈 / {category || '아카이브'}</div>
-          <header className="content-heading">
-            <span className="eyebrow">{category || 'JOURNAL'}</span>
-            <h1>{title || '새 페이지'}</h1>
-          </header>
-          <div className="visual-content">{children}</div>
-        </main>
-      ),
+      render: ({
+        children,
+        title,
+        category,
+        layoutType,
+        featuredImage,
+        pageType,
+        systemKey,
+      }) =>
+        pageType === 'system' && systemKey === 'home' ? (
+          <main className="home-visual-content">{children}</main>
+        ) : (
+          <main className={`shell content-page ${layoutType}`}>
+            <div className="breadcrumb">홈 / {category || '아카이브'}</div>
+            <header className="content-heading">
+              <span className="eyebrow">{category || 'JOURNAL'}</span>
+              <h1>{title || '새 페이지'}</h1>
+            </header>
+            {featuredImage?.url && (
+              <figure className="content-cover">
+                <NextImage
+                  src={mediaSrc(featuredImage)}
+                  alt={featuredImage.alt}
+                  width={featuredImage.width || 1200}
+                  height={featuredImage.height || 800}
+                  sizes="(max-width: 700px) 100vw, 1100px"
+                />
+              </figure>
+            )}
+            <div className="visual-content">{children}</div>
+          </main>
+        ),
     },
     components: {
+      ...homeComponents(media, color),
+      ColorSearch: feature('ColorSearch', '컬러 사전 검색'),
+      ColorList: feature('ColorList', '컬러 목록'),
+      Quiz: feature('Quiz', '나의 컬러 퀴즈'),
+      GalleryFeed: feature('GalleryFeed', '갤러리 목록·확대'),
+      PostFeed: feature('PostFeed', '포스트 목록'),
       Hero: {
         label: '헤드라인',
         fields: {

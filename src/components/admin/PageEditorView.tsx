@@ -1,11 +1,13 @@
 import type { DocumentViewServerProps } from 'payload'
 import type { Page } from '@/payload-types'
 import { visualDataFromPage } from '@/lib/visual/legacy'
+import { hydrateHomeData } from '@/lib/visual/hydrate-home'
 import { PageEditor } from './PageEditor'
 
 export async function PageEditorView({
   doc,
   initPageResult,
+  searchParams,
 }: DocumentViewServerProps) {
   const { req } = initPageResult
   const page = doc?.id
@@ -18,10 +20,17 @@ export async function PageEditorView({
         req,
       })
     : null
-  const data = visualDataFromPage(page as Page | null)
+  const data = await hydrateHomeData(
+    req.payload,
+    visualDataFromPage(page as Page | null),
+  )
   if (!page) {
-    data.root.props!.title = '새 페이지'
-    data.root.props!.slug = `page-${crypto.randomUUID().slice(0, 8)}`
+    const pageType = searchParams?.pageType === 'post' ? 'post' : 'page'
+    data.root.props!.pageType = pageType
+    data.root.props!.title = pageType === 'post' ? '새 포스트' : '새 페이지'
+    data.root.props!.slug = `${pageType}-${crypto.randomUUID().slice(0, 8)}`
+    data.root.props!.layoutType =
+      pageType === 'post' ? 'layout-split-article' : 'layout-hero-grid'
   }
   return (
     <PageEditor

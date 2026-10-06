@@ -4,20 +4,8 @@ export const hexValidator = (value: unknown) =>
   !value ||
   (typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value)) ||
   '컬러 코드는 #RRGGBB 형식으로 입력하세요.'
-export const urlValidator = (value: unknown) => {
-  if (!value) return true
-  try {
-    const url = new URL(String(value))
-    return (
-      (['https:', 'http:'].includes(url.protocol) &&
-        !url.username &&
-        !url.password) ||
-      'HTTP 또는 HTTPS 링크를 입력하세요.'
-    )
-  } catch {
-    return '올바른 URL을 입력하세요.'
-  }
-}
+export { urlValidator } from '../lib/url'
+import { urlValidator } from '../lib/url'
 export const slugField: TextField = {
   name: 'slug',
   type: 'text',

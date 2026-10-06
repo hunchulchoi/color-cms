@@ -1,60 +1,59 @@
 import Link from 'next/link'
-import { cms } from '@/lib/content'
+import { cms, findPostCategories, findSystemPage } from '@/lib/content'
+import { SystemScreen } from '@/components/SystemScreen'
 import { normalizeSearch } from '@/lib/color'
 import { StoryCard } from '@/components/StoryCard'
+import { systemMetadata } from '@/lib/site'
 export const revalidate = 60
-export const metadata = {
-  title: '색의 이야기 | 색의 기록',
-  description: '일상의 장면에서 발견한 색에 관한 이야기.',
+export function generateMetadata() {
+  return systemMetadata(
+    'stories',
+    '색의 이야기',
+    '일상의 장면에서 발견한 색에 관한 이야기.',
+  )
 }
-const EXCLUDED = ['안내', '아카이브 소개']
 export default async function StoriesPage({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string; page?: string; category?: string }>
 }) {
   const params = await searchParams
+  const screen = await findSystemPage('stories')
+  if (screen?.visualContent) return <SystemScreen page={screen} />
   const query = typeof params.q === 'string' ? params.q.slice(0, 80) : ''
   const category =
     typeof params.category === 'string' ? params.category.slice(0, 40) : ''
   const page = Math.max(1, Math.min(1000, Number(params.page) || 1))
   const payload = await cms()
+  const categories = await findPostCategories()
+  const categoryIDs = categories
+    .filter((item) => item.title === category)
+    .map((item) => item.id)
   const [result, categoryList] = await Promise.all([
     payload.find({
       collection: 'pages',
       overrideAccess: false,
       limit: 12,
-      depth: 0,
+      depth: 1,
       page: Math.trunc(page),
       sort: '-createdAt',
       where: {
         and: [
-          { category: { not_in: EXCLUDED } },
-          ...(category ? [{ category: { equals: category } }] : []),
+          { pageType: { equals: 'post' } },
+          ...(category
+            ? [
+                categoryIDs.length
+                  ? { postCategory: { in: categoryIDs } }
+                  : { id: { equals: 0 } },
+              ]
+            : []),
           ...(query
             ? [{ searchText: { contains: normalizeSearch(query) } }]
             : []),
         ],
       },
     }),
-    payload
-      .find({
-        collection: 'pages',
-        overrideAccess: false,
-        limit: 200,
-        depth: 0,
-        select: { category: true },
-        where: { category: { not_in: EXCLUDED } },
-      })
-      .then(({ docs }) =>
-        [
-          ...new Set(
-            docs
-              .map((doc) => doc.category)
-              .filter((name): name is string => Boolean(name)),
-          ),
-        ].sort((a, b) => a.localeCompare(b, 'ko')),
-      ),
+    Promise.resolve(categories.map((item) => item.title)),
   ])
   const filterHref = (value: string) => {
     const params = new URLSearchParams()

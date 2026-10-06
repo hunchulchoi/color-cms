@@ -12,54 +12,7 @@
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "supportedTimezones".
  */
-export type SupportedTimezones =
-  | 'Pacific/Midway'
-  | 'Pacific/Niue'
-  | 'Pacific/Honolulu'
-  | 'Pacific/Rarotonga'
-  | 'America/Anchorage'
-  | 'Pacific/Gambier'
-  | 'America/Los_Angeles'
-  | 'America/Tijuana'
-  | 'America/Denver'
-  | 'America/Phoenix'
-  | 'America/Chicago'
-  | 'America/Guatemala'
-  | 'America/New_York'
-  | 'America/Bogota'
-  | 'America/Caracas'
-  | 'America/Santiago'
-  | 'America/Buenos_Aires'
-  | 'America/Sao_Paulo'
-  | 'Atlantic/South_Georgia'
-  | 'Atlantic/Azores'
-  | 'Atlantic/Cape_Verde'
-  | 'Europe/London'
-  | 'Europe/Berlin'
-  | 'Africa/Lagos'
-  | 'Europe/Athens'
-  | 'Africa/Cairo'
-  | 'Europe/Moscow'
-  | 'Asia/Riyadh'
-  | 'Asia/Dubai'
-  | 'Asia/Baku'
-  | 'Asia/Karachi'
-  | 'Asia/Tashkent'
-  | 'Asia/Calcutta'
-  | 'Asia/Dhaka'
-  | 'Asia/Almaty'
-  | 'Asia/Jakarta'
-  | 'Asia/Bangkok'
-  | 'Asia/Shanghai'
-  | 'Asia/Singapore'
-  | 'Asia/Tokyo'
-  | 'Asia/Seoul'
-  | 'Australia/Brisbane'
-  | 'Australia/Sydney'
-  | 'Pacific/Guam'
-  | 'Pacific/Noumea'
-  | 'Pacific/Auckland'
-  | 'Pacific/Fiji';
+export type SupportedTimezones = 'Asia/Seoul';
 
 export interface Config {
   auth: {
@@ -70,6 +23,7 @@ export interface Config {
     users: User;
     media: Media;
     pages: Page;
+    'post-categories': PostCategory;
     dictionary: Dictionary;
     'quiz-questions': QuizQuestion;
     'quiz-rules': QuizRule;
@@ -85,6 +39,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
+    'post-categories': PostCategoriesSelect<false> | PostCategoriesSelect<true>;
     dictionary: DictionarySelect<false> | DictionarySelect<true>;
     'quiz-questions': QuizQuestionsSelect<false> | QuizQuestionsSelect<true>;
     'quiz-rules': QuizRulesSelect<false> | QuizRulesSelect<true>;
@@ -99,8 +54,16 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'site-settings': SiteSetting;
+    navigation: Navigation;
+    'footer-settings': FooterSetting;
+  };
+  globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    navigation: NavigationSelect<false> | NavigationSelect<true>;
+    'footer-settings': FooterSettingsSelect<false> | FooterSettingsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -193,6 +156,8 @@ export interface Media {
  */
 export interface Page {
   id: number;
+  pageType: 'system' | 'page' | 'post';
+  systemKey?: ('home' | 'dictionary' | 'my-color' | 'gallery' | 'stories') | null;
   title: string;
   /**
    * 영문 소문자·숫자·하이픈으로 입력합니다. 복제 시 새 URL이 자동 생성됩니다.
@@ -200,12 +165,14 @@ export interface Page {
   slug: string;
   layoutType: 'layout-hero-grid' | 'layout-split-article' | 'layout-visual-showcase' | 'layout-timeline';
   category?: string | null;
+  postCategory?: (number | null) | PostCategory;
   tags?:
     | {
         tag: string;
         id?: string | null;
       }[]
     | null;
+  featuredImage?: (number | null) | Media;
   visualContent?:
     | {
         [k: string]: unknown;
@@ -278,6 +245,17 @@ export interface Page {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "post-categories".
+ */
+export interface PostCategory {
+  id: number;
+  title: string;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -459,6 +437,10 @@ export interface PayloadLockedDocument {
         value: number | Page;
       } | null)
     | ({
+        relationTo: 'post-categories';
+        value: number | PostCategory;
+      } | null)
+    | ({
         relationTo: 'dictionary';
         value: number | Dictionary;
       } | null)
@@ -583,16 +565,20 @@ export interface MediaSelect<T extends boolean = true> {
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
+  pageType?: T;
+  systemKey?: T;
   title?: T;
   slug?: T;
   layoutType?: T;
   category?: T;
+  postCategory?: T;
   tags?:
     | T
     | {
         tag?: T;
         id?: T;
       };
+  featuredImage?: T;
   visualContent?: T;
   blocks?:
     | T
@@ -649,6 +635,16 @@ export interface PagesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "post-categories_select".
+ */
+export interface PostCategoriesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -803,6 +799,282 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * 사이트명·브랜드·로고·기본 검색 정보를 편집합니다. 초안 저장 후 발행해야 공개 화면에 반영됩니다.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  siteName: string;
+  subName?: string | null;
+  logo?: (number | null) | Media;
+  logoAlt?: string | null;
+  description?: string | null;
+  tagline?: string | null;
+  seo?: {
+    /**
+     * 비워 두면 사이트명·보조 이름을 사용합니다. 페이지 개별 검색 제목이 우선합니다.
+     */
+    metaTitle?: string | null;
+    /**
+     * 비워 두면 사이트 소개를 사용합니다. 페이지 개별 설명이 우선합니다.
+     */
+    metaDescription?: string | null;
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * 배경·본문·버튼과 강조색만 바꿀 수 있습니다. 개별 콘텐츠 요소에 지정한 색은 해당 요소 설정을 따릅니다.
+   */
+  theme: {
+    backgroundColor: string;
+    textColor: string;
+    accentColor: string;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * PC와 모바일에서 같은 메뉴를 사용합니다. 배열을 끌어 순서를 바꾸고, 수정 후 발행하세요.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation".
+ */
+export interface Navigation {
+  id: number;
+  items?:
+    | {
+        label: string;
+        /**
+         * 이 항목만 숨깁니다. 연결된 페이지의 공개 상태는 바뀌지 않습니다.
+         */
+        visible?: boolean | null;
+        targetType: 'system' | 'page' | 'external';
+        systemKey?: ('home' | 'dictionary' | 'my-color' | 'gallery' | 'stories') | null;
+        page?: (number | null) | Page;
+        /**
+         * HTTP/HTTPS 주소를 입력하세요. 내부 화면은 기능 화면 또는 페이지 선택으로 연결합니다.
+         */
+        url?: string | null;
+        newTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  cta: {
+    label: string;
+    /**
+     * 이 항목만 숨깁니다. 연결된 페이지의 공개 상태는 바뀌지 않습니다.
+     */
+    visible?: boolean | null;
+    targetType: 'system' | 'page' | 'external';
+    systemKey?: ('home' | 'dictionary' | 'my-color' | 'gallery' | 'stories') | null;
+    page?: (number | null) | Page;
+    /**
+     * HTTP/HTTPS 주소를 입력하세요. 내부 화면은 기능 화면 또는 페이지 선택으로 연결합니다.
+     */
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * 푸터 문구와 안내·외부 링크를 편집합니다. 변경 후 발행하세요.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footer-settings".
+ */
+export interface FooterSetting {
+  id: number;
+  /**
+   * 비워 두면 사이트 공통 설정의 브랜드 문구를 사용합니다.
+   */
+  description?: string | null;
+  /**
+   * {year}는 현재 연도, {siteName}은 사이트명, {subName}은 보조 이름으로 바뀝니다.
+   */
+  copyrightText?: string | null;
+  bottomText?: string | null;
+  links?:
+    | {
+        label: string;
+        /**
+         * 이 항목만 숨깁니다. 연결된 페이지의 공개 상태는 바뀌지 않습니다.
+         */
+        visible?: boolean | null;
+        targetType: 'system' | 'page' | 'external';
+        systemKey?: ('home' | 'dictionary' | 'my-color' | 'gallery' | 'stories') | null;
+        page?: (number | null) | Page;
+        /**
+         * HTTP/HTTPS 주소를 입력하세요. 내부 화면은 기능 화면 또는 페이지 선택으로 연결합니다.
+         */
+        url?: string | null;
+        newTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  extraLinks?:
+    | {
+        label: string;
+        /**
+         * 이 항목만 숨깁니다. 연결된 페이지의 공개 상태는 바뀌지 않습니다.
+         */
+        visible?: boolean | null;
+        targetType: 'system' | 'page' | 'external';
+        systemKey?: ('home' | 'dictionary' | 'my-color' | 'gallery' | 'stories') | null;
+        page?: (number | null) | Page;
+        /**
+         * HTTP/HTTPS 주소를 입력하세요. 내부 화면은 기능 화면 또는 페이지 선택으로 연결합니다.
+         */
+        url?: string | null;
+        newTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  bottomLinks?:
+    | {
+        label: string;
+        /**
+         * 이 항목만 숨깁니다. 연결된 페이지의 공개 상태는 바뀌지 않습니다.
+         */
+        visible?: boolean | null;
+        targetType: 'system' | 'page' | 'external';
+        systemKey?: ('home' | 'dictionary' | 'my-color' | 'gallery' | 'stories') | null;
+        page?: (number | null) | Page;
+        /**
+         * HTTP/HTTPS 주소를 입력하세요. 내부 화면은 기능 화면 또는 페이지 선택으로 연결합니다.
+         */
+        url?: string | null;
+        newTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  showAdminLink?: boolean | null;
+  /**
+   * 개발 환경에서 ENABLE_DEMO_LOGIN=true와 데모 계정 환경변수가 설정된 경우에만 표시합니다. 운영 환경에서는 항상 비활성화됩니다.
+   */
+  showDemoLogin?: boolean | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  siteName?: T;
+  subName?: T;
+  logo?: T;
+  logoAlt?: T;
+  description?: T;
+  tagline?: T;
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        ogImage?: T;
+      };
+  theme?:
+    | T
+    | {
+        backgroundColor?: T;
+        textColor?: T;
+        accentColor?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation_select".
+ */
+export interface NavigationSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        label?: T;
+        visible?: T;
+        targetType?: T;
+        systemKey?: T;
+        page?: T;
+        url?: T;
+        newTab?: T;
+        id?: T;
+      };
+  cta?:
+    | T
+    | {
+        label?: T;
+        visible?: T;
+        targetType?: T;
+        systemKey?: T;
+        page?: T;
+        url?: T;
+        newTab?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footer-settings_select".
+ */
+export interface FooterSettingsSelect<T extends boolean = true> {
+  description?: T;
+  copyrightText?: T;
+  bottomText?: T;
+  links?:
+    | T
+    | {
+        label?: T;
+        visible?: T;
+        targetType?: T;
+        systemKey?: T;
+        page?: T;
+        url?: T;
+        newTab?: T;
+        id?: T;
+      };
+  extraLinks?:
+    | T
+    | {
+        label?: T;
+        visible?: T;
+        targetType?: T;
+        systemKey?: T;
+        page?: T;
+        url?: T;
+        newTab?: T;
+        id?: T;
+      };
+  bottomLinks?:
+    | T
+    | {
+        label?: T;
+        visible?: T;
+        targetType?: T;
+        systemKey?: T;
+        page?: T;
+        url?: T;
+        newTab?: T;
+        id?: T;
+      };
+  showAdminLink?: T;
+  showDemoLogin?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

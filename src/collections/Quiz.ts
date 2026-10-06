@@ -2,6 +2,10 @@ import type { CollectionConfig } from 'payload'
 import { APIError } from 'payload'
 import { contentAccess } from '../access/content'
 import { slugField } from '../fields/shared'
+import {
+  revalidateContentAfterChange,
+  revalidateContentAfterDelete,
+} from '../hooks/revalidate-content'
 const optionValidator =
   (min: number, max = Infinity) =>
   (value: unknown) => {
@@ -33,6 +37,8 @@ export const QuizQuestions: CollectionConfig = {
   access: contentAccess,
   versions: { drafts: true, maxPerDoc: 20 },
   hooks: {
+    afterChange: [revalidateContentAfterChange],
+    afterDelete: [revalidateContentAfterDelete],
     beforeChange: [
       async ({ data, originalDoc, req }) => {
         if (!originalDoc?.id || !data.options || data._status === 'draft')
@@ -89,6 +95,8 @@ export const QuizRules: CollectionConfig = {
   access: contentAccess,
   versions: { drafts: true, maxPerDoc: 20 },
   hooks: {
+    afterChange: [revalidateContentAfterChange],
+    afterDelete: [revalidateContentAfterDelete],
     beforeValidate: [
       ({ data, originalDoc }) => {
         if (!data) return data

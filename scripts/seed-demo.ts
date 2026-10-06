@@ -611,12 +611,32 @@ try {
             : category === '안내'
               ? 'layout-hero-grid'
               : 'layout-split-article'
+      const pageType = ['안내', '아카이브 소개'].includes(category)
+        ? 'page'
+        : 'post'
+      let postCategory: number | null = null
+      if (pageType === 'post') {
+        const existingCategory = await payload.find({
+          collection: 'post-categories',
+          where: { title: { equals: category } },
+          limit: 1,
+        })
+        postCategory = (
+          existingCategory.docs[0] ||
+          (await payload.create({
+            collection: 'post-categories',
+            data: { title: category, slug: `category-${i}` },
+          }))
+        ).id
+      }
       await payload.create({
         collection: 'pages',
         data: {
           slug,
           title,
           category,
+          pageType,
+          postCategory,
           layoutType,
           blocks: [
             { blockType: 'hero', headline: title, subtitle, backgroundColor },

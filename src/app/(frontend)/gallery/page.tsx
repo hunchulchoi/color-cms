@@ -1,11 +1,18 @@
-import { cms } from '@/lib/content'
+import { cms, findSystemPage } from '@/lib/content'
+import { SystemScreen } from '@/components/SystemScreen'
 import { GalleryExperience } from '@/components/GalleryExperience'
+import { systemMetadata } from '@/lib/site'
 export const revalidate = 60
-export const metadata = {
-  title: '컬러 갤러리 | 색의 기록',
-  description: '일상과 자연, 컬러 스터디에서 발견한 색의 장면들.',
+export function generateMetadata() {
+  return systemMetadata(
+    'gallery',
+    '컬러 갤러리',
+    '일상과 자연, 컬러 스터디에서 발견한 색의 장면들.',
+  )
 }
 export default async function GalleryPage() {
+  const screen = await findSystemPage('gallery')
+  if (screen?.visualContent) return <SystemScreen page={screen} />
   const payload = await cms()
   const [galleries, categories] = await Promise.all([
     payload.find({

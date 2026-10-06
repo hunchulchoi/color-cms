@@ -1,11 +1,8 @@
 'use client'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
-export function MobileMenu({
-  items,
-}: {
-  items: { href: string; label: string }[]
-}) {
+import type { ResolvedLink } from '@/lib/navigation-model'
+export function MobileMenu({ items }: { items: ResolvedLink[] }) {
   const details = useRef<HTMLDetailsElement>(null)
   const [open, setOpen] = useState(false)
   return (
@@ -21,14 +18,19 @@ export function MobileMenu({
         }
       }}
     >
-      <summary aria-label={open ? '메뉴 닫기' : '메뉴 열기'} aria-expanded={open}>
+      <summary
+        aria-label={open ? '메뉴 닫기' : '메뉴 열기'}
+        aria-expanded={open}
+      >
         메뉴 <span aria-hidden="true">{open ? '✕' : '＋'}</span>
       </summary>
       <nav aria-label="모바일 주 메뉴">
         {items.map((item) => (
           <Link
-            key={item.href}
+            key={item.id}
             href={item.href}
+            target={item.newTab ? '_blank' : undefined}
+            rel={item.newTab ? 'noopener noreferrer' : undefined}
             onClick={() => {
               if (details.current) details.current.open = false
             }}

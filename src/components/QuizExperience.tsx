@@ -6,7 +6,14 @@ import { ArrowLeft, ArrowRight, Check, RotateCcw } from 'lucide-react'
 import type { QuizModel } from '@/lib/quiz'
 import { resultPath } from '@/lib/quiz'
 type Step = 'intro' | 'q1' | 'q2' | 'calculating'
-export function QuizExperience({ quiz }: { quiz: QuizModel }) {
+export function QuizExperience({
+  quiz,
+  embedded = false,
+}: {
+  quiz: QuizModel
+  embedded?: boolean
+}) {
+  const Container = embedded ? 'section' : 'main'
   const router = useRouter()
   const reducedMotion = useReducedMotion()
   const [step, setStep] = useState<Step>('intro')
@@ -44,7 +51,7 @@ export function QuizExperience({ quiz }: { quiz: QuizModel }) {
     setStep('intro')
   }
   return (
-    <main className="quiz-main">
+    <Container className="quiz-main">
       <div className="shell quiz-shell">
         <div className="quiz-topline">
           <span className="eyebrow">FIND YOUR COLOR</span>
@@ -183,6 +190,6 @@ export function QuizExperience({ quiz }: { quiz: QuizModel }) {
           이 퀴즈는 컬러 취향을 탐색하는 가벼운 경험입니다.
         </p>
       </div>
-    </main>
+    </Container>
   )
 }

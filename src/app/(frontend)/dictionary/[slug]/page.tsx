@@ -5,6 +5,7 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import { findColor, mediaObject, mediaSrc } from '@/lib/content'
 import { CopyButton } from '@/components/CopyButton'
 import { Outlinks } from '@/components/Outlinks'
+import { contentMetadata } from '@/lib/site'
 export const revalidate = 60
 export async function generateMetadata({
   params,
@@ -12,10 +13,12 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }) {
   const color = await findColor((await params).slug)
-  return {
-    title: color ? `${color.term} | 색의 기록` : '색을 찾을 수 없습니다',
+  return contentMetadata({
+    title: color?.term || '색을 찾을 수 없습니다',
     description: color?.summary,
-  }
+    image: color?.featuredImage,
+    path: color ? `/dictionary/${color.slug}` : undefined,
+  })
 }
 export default async function ColorPage({
   params,

@@ -1,5 +1,9 @@
 import type { CollectionConfig } from 'payload'
 import { contentAccess } from '../access/content'
+import {
+  revalidateContentAfterChange,
+  revalidateContentAfterDelete,
+} from '../hooks/revalidate-content'
 import { hexValidator, linksField, slugField } from '../fields/shared'
 import { colorRGB, searchText } from '../lib/color'
 export const Dictionary: CollectionConfig = {
@@ -13,6 +17,8 @@ export const Dictionary: CollectionConfig = {
   access: contentAccess,
   versions: { drafts: true, maxPerDoc: 20 },
   hooks: {
+    afterChange: [revalidateContentAfterChange],
+    afterDelete: [revalidateContentAfterDelete],
     beforeValidate: [
       ({ data, originalDoc }) => {
         if (!data) return data

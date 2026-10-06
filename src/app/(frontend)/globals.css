@@ -153,7 +153,9 @@ p {
   display: flex;
   align-items: center;
   gap: 11px;
-  flex-shrink: 0;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -1px;
@@ -165,6 +167,19 @@ p {
   letter-spacing: 2.2px;
   font-weight: 400;
   margin-top: 4px;
+}
+.brand-logo {
+  width: auto;
+  max-width: 80px;
+  height: 40px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.footer-logo .brand-logo {
+  display: block;
+  max-width: 140px;
+  height: 48px;
+  margin-bottom: 0.75rem;
 }
 .logo-symbol {
   display: flex;
@@ -189,6 +204,7 @@ p {
 }
 .desktop-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 34px;
   font-size: 12px;
   margin-left: auto;
@@ -201,6 +217,7 @@ p {
   color: var(--green);
 }
 .header-cta {
+  flex-shrink: 0;
   font-size: 11px;
   border-bottom: 1px solid #6b7563;
   padding: 6px 0;
@@ -622,13 +639,30 @@ p {
   padding: 17px;
   color: #ffffffee;
 }
-.story-visual > span:first-child {
+.story-visual > span:not(.story-visual-title) {
   position: relative;
   z-index: 1;
   font-size: 11px;
   letter-spacing: 1.5px;
   background: #292d284a;
   padding: 4px 8px;
+}
+.story-visual > span {
+  z-index: 1;
+}
+.content-cover {
+  margin: 0 0 2rem;
+}
+.content-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.feature-element {
+  padding-block: 2rem;
+}
+.feature-element .quiz-shell {
+  width: 100%;
 }
 .story-shape {
   position: absolute;
@@ -2225,4 +2259,101 @@ p {
   border-radius: 24px;
   color: var(--green);
   padding: 6px 16px !important;
+}
+
+/* Home sections share the public layout and the editor preview. */
+.home-visual-content {
+  display: contents;
+}
+.home-managed .hero-copy h1,
+.home-managed .hero-copy > p,
+.home-managed .quiz-feature h2,
+.home-managed h2,
+.home-managed p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.home-managed .hero-copy {
+  min-width: 0;
+}
+.home-managed .hero-actions {
+  flex-wrap: wrap;
+}
+.home-managed .section-top > div {
+  min-width: 0;
+}
+.home-managed .section-top .text-link {
+  flex-shrink: 0;
+}
+.home-managed .gallery-invitation > div {
+  gap: 20px;
+}
+.home-managed .home-section-description {
+  margin-top: 12px;
+  font-size: 13px;
+}
+.home-managed .home-promotion-image img {
+  width: 100%;
+  height: auto;
+  max-height: 450px;
+  object-fit: contain;
+}
+.home-managed .home-reference-warning {
+  padding: 12px;
+  margin-bottom: 20px;
+  background: #fff2dc;
+  color: #735328;
+  font-size: 13px;
+}
+.home-spacing-compact .home-hero,
+.home-spacing-compact .home-section,
+.home-spacing-compact .quiz-feature-inner,
+.home-spacing-compact .gallery-invitation {
+  padding-block: 32px;
+  min-height: 0;
+}
+.home-spacing-spacious .home-hero,
+.home-spacing-spacious .home-section,
+.home-spacing-spacious .quiz-feature-inner,
+.home-spacing-spacious .gallery-invitation {
+  padding-block: 100px;
+}
+.home-spacing-compact.archive-strip .shell {
+  min-height: 48px;
+}
+.home-spacing-spacious.archive-strip .shell {
+  min-height: 100px;
+}
+@media (max-width: 700px) {
+  .home-managed .hero-actions {
+    align-items: flex-start;
+  }
+  .home-managed .section-top {
+    flex-wrap: wrap;
+  }
+  .home-managed .gallery-invitation > div {
+    flex-wrap: wrap;
+  }
+  .home-spacing-spacious .home-hero,
+  .home-spacing-spacious .home-section,
+  .home-spacing-spacious .quiz-feature-inner,
+  .home-spacing-spacious .gallery-invitation {
+    padding-block: 60px;
+  }
+  .home-managed .archive-counts {
+    flex-wrap: wrap;
+  }
+}
+
+.home-managed .hero-copy > p {
+  color: var(--home-custom-color, var(--muted));
+}
+.home-managed.archive-strip p {
+  color: var(--home-custom-color, #68705f);
+}
+.home-managed .quiz-feature-inner p {
+  color: var(--home-custom-color, #67715f);
+}
+.home-managed .gallery-invitation > p {
+  color: var(--home-custom-color, var(--muted));
 }

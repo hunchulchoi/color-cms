@@ -1,9 +1,14 @@
-import { findColors } from '@/lib/content'
+import { findColors, findSystemPage } from '@/lib/content'
+import { SystemScreen } from '@/components/SystemScreen'
 import { DictionarySearch } from '@/components/DictionarySearch'
+import { systemMetadata } from '@/lib/site'
 export const revalidate = 60
-export const metadata = {
-  title: '컬러 사전 | 색의 기록',
-  description: '색 이름, 키워드와 초성으로 나만의 컬러를 찾아보세요.',
+export function generateMetadata() {
+  return systemMetadata(
+    'dictionary',
+    '컬러 사전',
+    '색 이름, 키워드와 초성으로 나만의 컬러를 찾아보세요.',
+  )
 }
 export default async function DictionaryPage({
   searchParams,
@@ -11,6 +16,8 @@ export default async function DictionaryPage({
   searchParams: Promise<{ q?: string }>
 }) {
   const params = await searchParams
+  const screen = await findSystemPage('dictionary')
+  if (screen?.visualContent) return <SystemScreen page={screen} />
   const query = typeof params.q === 'string' ? params.q.slice(0, 80) : ''
   const initial = await findColors(query)
   return (

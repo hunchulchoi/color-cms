@@ -10,9 +10,13 @@ import { migrations } from './migrations'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
+import { PostCategories } from './collections/PostCategories'
 import { Dictionary } from './collections/Dictionary'
 import { QuizQuestions, QuizRules } from './collections/Quiz'
 import { Galleries, GalleryCategories } from './collections/Galleries'
+import { SiteSettings } from './globals/SiteSettings'
+import { Navigation } from './globals/Navigation'
+import { FooterSettings } from './globals/FooterSettings'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 function required(name: string): string {
@@ -46,6 +50,7 @@ export default buildConfig({
     Users,
     Media,
     Pages,
+    PostCategories,
     Dictionary,
     QuizQuestions,
     QuizRules,
@@ -53,10 +58,13 @@ export default buildConfig({
     Galleries,
   ],
   editor: lexicalEditor(),
+  globals: [SiteSettings, Navigation, FooterSettings],
   db: postgresAdapter({
     pool: { connectionString: required('DATABASE_URL') },
     prodMigrations: migrations,
-    push: process.env.NODE_ENV !== 'production',
+    push:
+      process.env.NODE_ENV !== 'production' &&
+      process.env.PAYLOAD_DB_PUSH === 'true',
   }),
   sharp,
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },

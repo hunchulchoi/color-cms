@@ -1,7 +1,13 @@
 import { NextResponse } from 'next/server'
 import { cms } from '@/lib/content'
+import { demoLoginEnabled } from '@/lib/footer-model'
 export const dynamic = 'force-dynamic'
 export async function GET(request: Request) {
+  if (!demoLoginEnabled())
+    return NextResponse.json(
+      { error: '사용할 수 없는 기능입니다.' },
+      { status: 404 },
+    )
   const payload = await cms()
   const response = new NextResponse(null, {
     status: 303,
@@ -11,8 +17,8 @@ export async function GET(request: Request) {
     const login = await payload.login({
       collection: 'users',
       data: {
-        email: process.env.DEMO_ADMIN_EMAIL || 'demo@colorarchive.local',
-        password: process.env.DEMO_ADMIN_PASSWORD || 'demo1234',
+        email: process.env.DEMO_ADMIN_EMAIL!,
+        password: process.env.DEMO_ADMIN_PASSWORD!,
       },
     })
     if (login.token) {

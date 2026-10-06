@@ -3,23 +3,31 @@ import { notFound } from 'next/navigation'
 import { findQuizResult } from '@/lib/content'
 import { CopyButton } from '@/components/CopyButton'
 import { ShareButton } from '@/components/ShareButton'
+import { contentMetadata } from '@/lib/site'
 export const revalidate = 60
 type Props = { params: Promise<{ quiz: string; q1: string; q2: string }> }
 export async function generateMetadata({ params }: Props) {
   const p = await params
   const result = await findQuizResult(p.quiz, p.q1, p.q2)
-  return {
+  const metadata = await contentMetadata({
     title: result
-      ? `나의 컬러는 ${result.resultColor.term} | 색의 기록`
+      ? `나의 컬러는 ${result.resultColor.term}`
       : '결과를 찾을 수 없습니다',
     description: result?.resultMessage,
+  })
+  const shareURL = `/api/quiz/share?${new URLSearchParams(p)}`
+  return {
+    ...metadata,
+    twitter: {
+      ...metadata.twitter,
+      card: 'summary_large_image',
+      images: [shareURL],
+    },
     openGraph: {
-      title: result ? `나의 컬러는 ${result.resultColor.term}` : '색의 기록',
-      description: result?.resultMessage,
-      type: 'website',
+      ...metadata.openGraph,
       images: [
         {
-          url: `/api/quiz/share?${new URLSearchParams(p)}`,
+          url: shareURL,
           width: 1200,
           height: 630,
           alt: '나의 컬러 결과',

@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search, X, ArrowRight } from 'lucide-react'
 import { ColorCard, type ColorSummary } from './ColorCard'
@@ -13,11 +13,16 @@ type Results = {
 export function DictionarySearch({
   initial,
   initialQuery,
+  syncURL = true,
+  emptyText = '다른 이름이나 초성으로 찾아보세요.',
 }: {
   initial: Results
   initialQuery: string
+  syncURL?: boolean
+  emptyText?: string
 }) {
   const router = useRouter()
+  const searchID = useId()
   const [query, setQuery] = useState(initialQuery)
   const [page, setPage] = useState(1)
   const [results, setResults] = useState(initial)
@@ -51,11 +56,12 @@ export function DictionarySearch({
         if (query.trim()) params.set('q', query)
         if (result.page > 1) params.set('page', String(result.page))
         const search = params.toString()
-        window.history.replaceState(
-          null,
-          '',
-          `/dictionary${search ? `?${search}` : ''}`,
-        )
+        if (syncURL)
+          window.history.replaceState(
+            null,
+            '',
+            `/dictionary${search ? `?${search}` : ''}`,
+          )
       } catch (cause) {
         if (!controller.signal.aborted)
           setError(
@@ -71,7 +77,7 @@ export function DictionarySearch({
       controller.abort()
       clearTimeout(timer)
     }
-  }, [query, page])
+  }, [query, page, syncURL])
   useEffect(() => {
     setActive(-1)
   }, [query])
@@ -91,11 +97,11 @@ export function DictionarySearch({
         role="search"
       >
         <Search size={22} aria-hidden="true" />
-        <label className="sr-only" htmlFor="color-search">
+        <label className="sr-only" htmlFor={searchID}>
           컬러 사전 검색
         </label>
         <input
-          id="color-search"
+          id={searchID}
           type="search"
           maxLength={80}
           value={query}
@@ -103,9 +109,9 @@ export function DictionarySearch({
           placeholder="색 이름, 느낌, 초성으로 검색해보세요"
           role="combobox"
           aria-expanded={showSuggestions}
-          aria-controls="search-suggestion-list"
+          aria-controls={`${searchID}-suggestions`}
           aria-activedescendant={
-            active >= 0 ? `search-suggestion-${active}` : undefined
+            active >= 0 ? `${searchID}-suggestion-${active}` : undefined
           }
           onChange={(event) => {
             setQuery(event.target.value)
@@ -121,7 +127,9 @@ export function DictionarySearch({
             } else if (event.key === 'ArrowUp') {
               event.preventDefault()
               setActive(
-                active < 0 ? suggestions.length - 1 : (active - 1) % suggestions.length,
+                active < 0
+                  ? suggestions.length - 1
+                  : (active - 1) % suggestions.length,
               )
             }
           }}
@@ -142,7 +150,7 @@ export function DictionarySearch({
       {showSuggestions && (
         <ul
           className="search-dropdown"
-          id="search-suggestion-list"
+          id={`${searchID}-suggestions`}
           role="listbox"
           aria-label="검색 추천"
         >
@@ -150,7 +158,7 @@ export function DictionarySearch({
             <li key={color.id} role="presentation">
               <button
                 type="button"
-                id={`search-suggestion-${index}`}
+                id={`${searchID}-suggestion-${index}`}
                 role="option"
                 aria-selected={active === index}
                 className={active === index ? 'active' : ''}
@@ -209,7 +217,7 @@ export function DictionarySearch({
         <div className="empty-state">
           <span aria-hidden="true">◯</span>
           <h3>아직 기록하지 않은 색이에요.</h3>
-          <p>다른 이름이나 초성으로 찾아보세요.</p>
+          <p>{emptyText}</p>
           <button
             className="button secondary"
             type="button"

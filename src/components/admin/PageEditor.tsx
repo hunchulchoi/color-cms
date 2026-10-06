@@ -6,6 +6,7 @@ import {
   useCallback,
   useEffect,
   useRef,
+  useMemo,
   useState,
 } from 'react'
 import { useRouter } from 'next/navigation'
@@ -22,18 +23,33 @@ import {
   Undo2,
 } from 'lucide-react'
 import type { Media } from '@/payload-types'
+import { isHomeType } from '@/lib/visual/home'
 import { createVisualConfig } from '@/lib/visual/config'
 import type { VisualConfig, VisualData } from '@/lib/visual/types'
 import { MediaField } from './MediaField'
 import { PreviewFrame } from './PreviewFrame'
 import { useDraftSaveShortcut } from './useDraftSaveShortcut'
+import { PageCategoryField } from './PageCategoryField'
+import { HomeLinkField } from './HomeLinkField'
+import { HomeCategoryField } from './HomeCategoryField'
+import { ContentSelectionField } from './ContentSelectionField'
+import {
+  PAGE_TYPE_OPTIONS,
+  SYSTEM_PAGES,
+  isSystemPageKey,
+  pagePublicPath,
+} from '@/lib/page-model'
+import type { PageType } from '@/lib/page-model'
 import '@puckeditor/core/no-external.css'
 import './page-editor.css'
 
 const media: Field<Media | null> = {
   type: 'custom',
-  render: ({ value, onChange }) => (
-    <MediaField value={value} onChange={onChange} />
+  render: ({ value, onChange, field }) => (
+    <div>
+      <p>{field.label || '미디어'}</p>
+      <MediaField value={value} onChange={onChange} />
+    </div>
   ),
 }
 const color: Field<string> = {
@@ -60,7 +76,206 @@ const color: Field<string> = {
   ),
 }
 const config = createVisualConfig(media, color)
+for (const [kind, collection] of [
+  ['ColorList', 'dictionary'],
+  ['GalleryFeed', 'galleries'],
+  ['PostFeed', 'pages'],
+] as const) {
+  config.components[kind].fields!.selectedIDs = {
+    type: 'custom',
+    render: ({ value, onChange }) => (
+      <ContentSelectionField
+        collection={collection}
+        value={value}
+        onChange={onChange}
+      />
+    ),
+  }
+}
+config.components.Quiz.fields!.quizSlug = {
+  type: 'custom',
+  render: ({ value, onChange }) => (
+    <ContentSelectionField
+      collection="quiz-questions"
+      value={value}
+      onChange={onChange}
+      single
+    />
+  ),
+}
+for (const kind of ['HomeHero', 'HomeCollection', 'HomePromotion'] as const) {
+  const fields = config.components[kind].fields!
+  for (const name of kind === 'HomeHero'
+    ? (['primary', 'secondary'] as const)
+    : (['link'] as const)) {
+    Object.assign(fields, {
+      [name]: {
+        type: 'custom',
+        render: ({
+          value,
+          onChange,
+          field,
+        }: {
+          value: import('@/lib/navigation-model').NavigationLink
+          onChange: (
+            value: import('@/lib/navigation-model').NavigationLink,
+          ) => void
+          field: { label?: string }
+        }) => (
+          <HomeLinkField
+            value={value}
+            onChange={onChange}
+            label={
+              field.label ||
+              (name === 'primary'
+                ? '주요 버튼'
+                : name === 'secondary'
+                  ? '보조 버튼'
+                  : '이동 버튼')
+            }
+          />
+        ),
+      },
+    })
+  }
+}
+config.components.HomeCollection.resolveFields = ({ props }, { fields }) => ({
+  ...fields,
+  selectedIDs: {
+    type: 'custom',
+    label: '수동 선정',
+    visible: props.mode === 'manual',
+    render: ({ value, onChange }) => (
+      <ContentSelectionField
+        key={props.kind}
+        collection={
+          props.kind === 'colors'
+            ? 'dictionary'
+            : props.kind === 'posts'
+              ? 'pages'
+              : 'galleries'
+        }
+        value={value}
+        onChange={onChange}
+        ordered
+      />
+    ),
+  },
+  category: {
+    type: 'custom',
+    label: '카테고리',
+    visible: props.mode === 'auto' && props.kind !== 'colors',
+    render: ({ value, onChange }) => (
+      <HomeCategoryField
+        key={props.kind}
+        collection={
+          props.kind === 'posts' ? 'post-categories' : 'gallery-categories'
+        }
+        value={value}
+        onChange={onChange}
+      />
+    ),
+  },
+  sort: { ...fields.sort, visible: props.mode === 'auto' },
+})
 const useEditor = createUsePuck<VisualConfig>()
+
+function PageTypeField({
+  value,
+  onChange,
+}: {
+  value: PageType
+  onChange: (value: PageType) => void
+}) {
+  return (
+    <label className="editor-category-field">
+      <span>페이지 종류</span>
+      <select
+        value={value}
+        onChange={(event) => {
+          const option = PAGE_TYPE_OPTIONS.find(
+            (item) => item.value === event.target.value,
+          )
+          if (option) onChange(option.value)
+        }}
+        disabled={value === 'system'}
+      >
+        {PAGE_TYPE_OPTIONS.filter(
+          (item) => item.value !== 'system' || value === 'system',
+        ).map((item) => (
+          <option key={item.value} value={item.value}>
+            {item.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+function PageSlugField({
+  value,
+  onChange,
+}: {
+  value: string
+  onChange: (value: string) => void
+}) {
+  const pageType = useEditor(
+    (state) => state.appState.data.root.props?.pageType,
+  )
+  return (
+    <label className="editor-category-field">
+      <span>URL 이름</span>
+      <input
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        readOnly={pageType === 'system'}
+      />
+    </label>
+  )
+}
+
+function PostCategoryField({
+  value,
+  onChange,
+}: {
+  value: string
+  onChange: (value: string) => void
+}) {
+  const pageType = useEditor(
+    (state) => state.appState.data.root.props?.pageType,
+  )
+  return pageType === 'post' ? (
+    <PageCategoryField value={value} onChange={onChange} />
+  ) : null
+}
+
+config.root!.fields!.pageType = {
+  type: 'custom',
+  render: ({ value, onChange }) => (
+    <PageTypeField value={value || 'page'} onChange={onChange} />
+  ),
+}
+config.root!.fields!.slug = {
+  type: 'custom',
+  render: ({ value, onChange }) => (
+    <PageSlugField value={value} onChange={onChange} />
+  ),
+}
+config.root!.fields!.postCategory = {
+  type: 'custom',
+  render: ({ value, onChange }) => (
+    <PostCategoryField value={value || ''} onChange={onChange} />
+  ),
+}
+config.root!.fields!.systemKey = {
+  type: 'custom',
+  render: ({ value }) =>
+    isSystemPageKey(value) ? (
+      <p>연결된 기능 화면: {SYSTEM_PAGES[value].label}</p>
+    ) : (
+      <></>
+    ),
+}
 const dictionary = {
   'header-publish': '발행',
   'header-undo': '실행 취소',
@@ -256,7 +471,7 @@ function EditorHeader({
               type="button"
               title={dirty ? '먼저 변경 내용을 저장하세요' : '페이지 복제'}
               aria-label="페이지 복제"
-              disabled={busy || dirty}
+              disabled={busy || dirty || settings?.pageType === 'system'}
               onClick={() => void onDuplicate()}
             >
               <Copy size={16} />
@@ -271,7 +486,16 @@ function EditorHeader({
             </a>
             {status === 'published' && (
               <a
-                href={`/pages/${settings?.slug}`}
+                href={
+                  settings?.slug &&
+                  /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(settings.slug)
+                    ? pagePublicPath({
+                        ...settings,
+                        slug: settings.slug,
+                        systemKey: settings.systemKey || null,
+                      })
+                    : '#'
+                }
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="공개 페이지 보기"
@@ -311,6 +535,28 @@ export function PageEditor({
   status: initialStatus,
 }: EditorProps) {
   const router = useRouter()
+  const isHome =
+    initialData.root.props?.pageType === 'system' &&
+    initialData.root.props.systemKey === 'home'
+  const editorConfig = useMemo(
+    (): VisualConfig =>
+      isHome
+        ? config
+        : {
+            ...config,
+            components: Object.fromEntries(
+              Object.entries(config.components).filter(
+                ([type]) => !isHomeType(type),
+              ),
+            ) as VisualConfig['components'],
+            categories: Object.fromEntries(
+              Object.entries(config.categories || {}).filter(
+                ([key]) => key !== 'home',
+              ),
+            ),
+          },
+    [isHome],
+  )
   const version = useRef(updatedAt)
   const baseline = useRef(JSON.stringify(initialData))
   const latest = useRef(initialData)
@@ -399,7 +645,7 @@ export function PageEditor({
       <div inert={busy}>
         <EditorSaveContext.Provider value={{ busy, onSave: save }}>
           <Puck
-            config={config}
+            config={editorConfig}
             data={initialData}
             height="calc(100dvh - 28px)"
             dictionary={dictionary}

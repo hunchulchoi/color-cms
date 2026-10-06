@@ -4,6 +4,10 @@ import { ValidationError } from 'payload'
 import { createVisualConfig } from './config'
 import type { VisualData } from './types'
 import { embedURL } from '@/lib/video'
+import { validatePageIdentity } from '../page-model'
+import { featureIDs, isFeatureType } from './features'
+import { isHomeType, type HomeBase } from './home'
+import { normalizeHomeLink } from './validate-home'
 
 const config = createVisualConfig()
 type RecordValue = Record<string, unknown>
@@ -52,6 +56,7 @@ export async function normalizeVisualData(
     invalid('페이지 편집 데이터 형식이 올바르지 않습니다.')
   if (JSON.stringify(value).length > 1_000_000)
     invalid('페이지 콘텐츠는 1MB 이하로 작성하세요.')
+  const rootInput = value.root.props
   const ids = new Set<string>()
   let count = 0
   const mediaCache = new Map<number, Promise<unknown>>()
@@ -96,10 +101,15 @@ export async function normalizeVisualData(
         const props: RecordValue = { ...definition.defaultProps, id }
         for (const [name, field] of Object.entries(definition.fields || {})) {
           const v = input[name] ?? props[name]
-          if (name === 'media' || name === 'image') {
+          if (
+            isHomeType(type) &&
+            ['primary', 'secondary', 'link'].includes(name)
+          ) {
+            props[name] = normalizeHomeLink(v)
+          } else if (name === 'media' || name === 'image') {
             props[name] = await media(v)
             if (
-              type === 'Hero' &&
+              (type === 'Hero' || isHomeType(type)) &&
               record(props[name]) &&
               !String(props[name].mimeType).startsWith('image/')
             )
@@ -169,17 +179,132 @@ export async function normalizeVisualData(
             props[name] = name === 'content' ? cleanHTML(v) : v
           }
         }
+        if (isHomeType(type)) {
+          if (depth > 0)
+            invalid(
+              '홈 전용 섹션은 2단 레이아웃 안이 아닌 홈의 최상위에 배치하세요.',
+            )
+          if (rootInput.pageType !== 'system' || rootInput.systemKey !== 'home')
+            invalid('홈 전용 섹션은 홈 기능 화면에서 사용하세요.')
+          if (type === 'HomeCollection') {
+            if (!Number.isSafeInteger(props.count))
+              invalid('홈 추천 표시 개수는 정수로 입력하세요.')
+            if (
+              typeof props.selectedIDs !== 'string' ||
+              !/^(?:[1-9]\d*(?:,[1-9]\d*)*)?$/.test(props.selectedIDs) ||
+              (props.selectedIDs &&
+                featureIDs(props.selectedIDs).length !==
+                  props.selectedIDs.split(',').length)
+            )
+              invalid('홈 추천 콘텐츠를 다시 선택하세요.')
+            if (
+              props.category &&
+              (typeof props.category !== 'string' ||
+                !/^[1-9]\d*$/.test(props.category) ||
+                !Number.isSafeInteger(Number(props.category)))
+            )
+              invalid('홈 추천 카테고리를 선택하세요.')
+          }
+        }
+        if (isFeatureType(type)) {
+          if (!Number.isSafeInteger(props.pageSize))
+            invalid('페이지당 표시 개수는 정수로 입력하세요.')
+          if (typeof props.query !== 'string' || props.query.length > 80)
+            invalid('기본 검색어는 80자 이하로 입력하세요.')
+          if (
+            typeof props.selectedIDs !== 'string' ||
+            !/^(?:[1-9]\d*(?:,[1-9]\d*)*)?$/.test(props.selectedIDs)
+          )
+            invalid('선별할 콘텐츠를 선택하세요.')
+          if (
+            typeof props.quizSlug !== 'string' ||
+            (props.quizSlug &&
+              !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(props.quizSlug))
+          )
+            invalid('공개 퀴즈를 선택하세요.')
+          const collection =
+            type === 'ColorList'
+              ? 'dictionary'
+              : type === 'GalleryFeed'
+                ? 'galleries'
+                : type === 'PostFeed'
+                  ? 'pages'
+                  : null
+          const selected = featureIDs(props.selectedIDs)
+          if (
+            props.selectedIDs &&
+            selected.length !== new Set(props.selectedIDs.split(',')).size
+          )
+            invalid('선별 콘텐츠의 식별자를 확인하세요.')
+          if (collection && selected.length) {
+            const result = await req.payload.count({
+              collection,
+              overrideAccess: false,
+              req,
+              where: {
+                and: [
+                  { id: { in: selected } },
+                  { _status: { equals: 'published' } },
+                  ...(collection === 'pages'
+                    ? [{ pageType: { equals: 'post' } }]
+                    : []),
+                ],
+              },
+            })
+            if (result.totalDocs !== selected.length)
+              invalid(
+                '선별 콘텐츠 중 삭제되거나 미발행된 항목이 있습니다. 목록을 새로고침해 다시 선택하세요.',
+              )
+          }
+          if (type === 'Quiz' && props.quizSlug) {
+            const result = await req.payload.count({
+              collection: 'quiz-questions',
+              overrideAccess: false,
+              req,
+              where: {
+                and: [
+                  { slug: { equals: props.quizSlug } },
+                  { _status: { equals: 'published' } },
+                ],
+              },
+            })
+            if (!result.totalDocs) invalid('발행된 퀴즈를 선택하세요.')
+          }
+        }
         return { type, props }
       }),
     )
   }
   const root: RecordValue = {}
   for (const name of Object.keys(config.root!.fields!)) {
-    const v = value.root.props[name] ?? ''
+    if (name === 'featuredImage' || name === 'ogImage') {
+      const image = await media(value.root.props[name])
+      if (
+        image &&
+        record(image) &&
+        !String(image.mimeType).startsWith('image/')
+      )
+        invalid('대표 이미지와 공유 이미지에는 이미지 파일을 선택하세요.')
+      root[name] = image
+      continue
+    }
+    const v = value.root.props[name] ?? (name === 'pageType' ? 'page' : '')
     if (typeof v !== 'string' || v.length > 10_000)
       invalid('페이지 설정을 확인하세요.')
     root[name] = v
   }
+  const identity = validatePageIdentity({
+    pageType: root.pageType,
+    systemKey: root.systemKey || null,
+    slug: root.slug,
+  })
+  if (identity !== true) invalid(identity)
+  if (
+    root.postCategory &&
+    (!/^[1-9]\d*$/.test(String(root.postCategory)) ||
+      !Number.isSafeInteger(Number(root.postCategory)))
+  )
+    invalid('포스트 카테고리를 선택하세요.')
   if (
     ![
       'layout-hero-grid',
@@ -226,8 +351,31 @@ export function visualSearchText(value: unknown): string[] {
 }
 
 export function validatePublishedContent(data: VisualData): void {
+  const featureCounts = new Map<string, number>()
+  let homeHeroCount = 0
   function visit(items: VisualData['content']) {
     for (const item of items) {
+      if (isHomeType(item.type) && (item.props as HomeBase).visible === 'hide')
+        continue
+      if (item.type === 'HomeHero') homeHeroCount++
+      if (
+        item.type === 'HomeHero' &&
+        (!item.props.headline.trim() ||
+          (item.props.visual === 'image' && !item.props.image))
+      )
+        invalid(
+          '홈 히어로 제목과 이미지형 배너의 이미지를 선택한 뒤 발행하세요.',
+        )
+      if (
+        item.type === 'HomePromotion' &&
+        (!item.props.title.trim() ||
+          (item.props.variant === 'banner' && !item.props.image))
+      )
+        invalid('홈 소개 제목과 이미지 배너의 이미지를 선택한 뒤 발행하세요.')
+      if (item.type === 'HomeCollection' && !item.props.title.trim())
+        invalid('홈 추천 목록 제목을 입력한 뒤 발행하세요.')
+      if (isFeatureType(item.type))
+        featureCounts.set(item.type, (featureCounts.get(item.type) || 0) + 1)
       if (item.type === 'Hero' && !item.props.headline.trim())
         invalid('헤드라인을 입력한 뒤 발행하세요.')
       if (item.type === 'Image' && !item.props.media)
@@ -247,4 +395,23 @@ export function validatePublishedContent(data: VisualData): void {
     }
   }
   visit(data.content)
+  if (homeHeroCount > 1)
+    invalid(
+      '홈 히어로는 표시 상태로 하나만 배치하세요. 다른 히어로는 숨기거나 삭제하세요.',
+    )
+  if (data.root.props?.pageType === 'system') {
+    const required = {
+      dictionary: 'ColorSearch',
+      'my-color': 'Quiz',
+      gallery: 'GalleryFeed',
+      stories: 'PostFeed',
+      home: null,
+    } as const
+    const key = data.root.props.systemKey
+    const type = key ? required[key] : null
+    if (type && featureCounts.get(type) !== 1)
+      invalid(
+        '이 기능 화면에는 필수 기능 요소가 정확히 하나 있어야 합니다. 요소를 추가하거나 중복을 제거하세요.',
+      )
+  }
 }

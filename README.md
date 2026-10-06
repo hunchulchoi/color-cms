@@ -17,11 +17,12 @@
 ```sh
 npx --yes pnpm@10.30.3 install --frozen-lockfile
 # 새 환경에서 .env.example을 .env로 복사하고 비밀값 설정
-docker compose up -d db minio minio-init
-npx --yes pnpm@10.30.3 dev
+docker compose -f compose.yaml up -d --build
 ```
 
-홈: http://127.0.0.1:3100 · 관리자: http://127.0.0.1:3100/admin
+홈: http://127.0.0.1:9080 · 관리자: http://127.0.0.1:9080/admin
+
+Compose는 `dev.devfor.link`의 PostgreSQL과 MinIO를 사용합니다. `.env`에 접속 정보를 설정하며 공유 DB의 자동 스키마 변경은 기본적으로 꺼져 있습니다.
 
 [관리자 사용 안내](docs/admin-manual.md) · [구현 및 검증 현황](docs/06-implementation-status.md)
 
@@ -45,4 +46,4 @@ npx --yes pnpm@10.30.3 dev
 - **Database**: PostgreSQL 16
 - **Object Storage**: [MinIO](https://min.io/) (자체 호스팅 S3 호환 분산 오브젝트 스토리지, `@payloadcms/storage-s3`)
 - **Styling & UI**: Tailwind CSS, Framer Motion, Lucide Icons, Shadcn UI
-- **Infrastructure**: Docker Compose (App + PostgreSQL + MinIO + Nginx/SSL)
+- **Infrastructure**: Docker Compose (App + Nginx), 외부 PostgreSQL 및 MinIO

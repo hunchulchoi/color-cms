@@ -1,4 +1,5 @@
 import type { Endpoint } from 'payload'
+import { pageTypeFromDocument } from '../lib/page-model'
 
 // Always restore into a draft, including requests from old admin tabs.
 // Payload's default restore writes draft versions into the published document.
@@ -25,11 +26,15 @@ export const restorePageVersion: Endpoint = {
       collection: 'pages',
       id: Number(snapshot.parent),
       data: {
+        pageType: pageTypeFromDocument(version),
+        systemKey: version.systemKey || null,
+        postCategory: version.postCategory || null,
         title: version.title,
         slug: version.slug,
         layoutType: version.layoutType,
         category: version.category ?? null,
         tags: version.tags || [],
+        featuredImage: version.featuredImage || null,
         seo: {
           metaTitle: version.seo?.metaTitle ?? null,
           metaDescription: version.seo?.metaDescription ?? null,

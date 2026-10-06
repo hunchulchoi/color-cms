@@ -24,6 +24,9 @@ export function PreviewFrame({
           await response.text(),
           'text/html',
         )
+        const publicBodyStyle = html.body.getAttribute('style')
+        if (publicBodyStyle)
+          frameDocument.body.setAttribute('style', publicBodyStyle)
         const sources = Array.from(
           html.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
         )

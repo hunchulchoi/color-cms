@@ -71,11 +71,19 @@ export async function PageVersionView({
               : page.seo?.ogImage || '—'}
           </dd>
         </dl>
-        <main className={`shell content-page ${settings.layoutType}`}>
-          <header className="content-heading">
-            <span className="eyebrow">{settings.category || 'JOURNAL'}</span>
-            <h1>{settings.title}</h1>
-          </header>
+        <main
+          className={
+            settings.systemKey === 'home'
+              ? 'home-system-screen'
+              : `shell content-page ${settings.layoutType}`
+          }
+        >
+          {settings.systemKey !== 'home' && (
+            <header className="content-heading">
+              <span className="eyebrow">{settings.category || 'JOURNAL'}</span>
+              <h1>{settings.title}</h1>
+            </header>
+          )}
           <VisualContent data={data} />
         </main>
       </>

@@ -147,6 +147,7 @@ try {
       collection: 'pages',
       data: {
         title: '복제 검증 페이지',
+        pageType: 'page',
         slug: `${prefix}-page`,
         layoutType: 'layout-hero-grid',
         blocks: [

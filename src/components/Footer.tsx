@@ -1,29 +1,64 @@
 import Link from 'next/link'
-export function Footer() {
+import Image from 'next/image'
+import type { SiteBrand } from '@/lib/site'
+import { mediaSrc } from '@/lib/media'
+import type { PublicFooter } from '@/lib/footer'
+import type { ResolvedLink } from '@/lib/navigation-model'
+export function Footer({
+  site,
+  footer,
+}: {
+  site: SiteBrand
+  footer: PublicFooter
+}) {
+  const copyright = (footer.copyrightText ?? '')
+    .replaceAll('{year}', String(new Date().getFullYear()))
+    .replaceAll('{siteName}', site.siteName)
+    .replaceAll('{subName}', site.subName || site.siteName)
+  const renderLink = (item: ResolvedLink) => (
+    <Link
+      key={item.id}
+      href={item.href}
+      target={item.newTab ? '_blank' : undefined}
+      rel={item.newTab ? 'noopener noreferrer' : undefined}
+    >
+      {item.label}
+    </Link>
+  )
   return (
     <footer className="site-footer">
       <div className="shell footer-grid">
         <div>
           <Link className="footer-logo" href="/">
-            색의 기록<span>COLOR ARCHIVE</span>
+            {site.logo && (
+              <Image
+                className="brand-logo"
+                src={mediaSrc(site.logo)}
+                alt={site.logoAlt || site.logo.alt || site.siteName}
+                width={site.logo.width || 120}
+                height={site.logo.height || 80}
+                sizes="80px"
+              />
+            )}
+            {site.siteName}
+            {site.subName && <span>{site.subName}</span>}
           </Link>
-          <p>당신의 일상에, 새로운 색의 시선.</p>
+          <p>{footer.description || site.tagline}</p>
         </div>
         <nav aria-label="보조 메뉴">
-          <Link href="/pages/about">아카이브 소개</Link>
-          <Link href="/pages/faq">자주 묻는 질문</Link>
-          <Link href="/pages/use-guide">이용 안내</Link>
-          <Link href="/pages/sitemap">아카이브 길잡이</Link>
-          <Link href="/admin">콘텐츠 관리</Link>
-          <Link className="demo-login" href="/demo-login">
-            데모 로그인
-          </Link>
+          {[...footer.links, ...footer.extraLinks].map(renderLink)}
+          {footer.showAdminLink && <Link href="/admin">콘텐츠 관리</Link>}
+          {footer.showDemoLogin && (
+            <Link className="demo-login" href="/demo-login">
+              데모 로그인
+            </Link>
+          )}
         </nav>
       </div>
       <div className="shell footer-bottom">
-        <span>© {new Date().getFullYear()} COLOR ARCHIVE</span>
-        <Link href="/pages/color-guide">컬러 안내</Link>
-        <span>Made of moments, collected in color.</span>
+        <span>{copyright}</span>
+        {footer.bottomLinks.map(renderLink)}
+        <span>{footer.bottomText}</span>
       </div>
     </footer>
   )

@@ -1,5 +1,8 @@
 import type { Config, Data, Slot } from '@puckeditor/core'
 import type { Media, Page } from '@/payload-types'
+import type { PageType, SystemPageKey } from '../page-model'
+import type { FeatureSettings } from './features'
+import type { HomeComponents } from './home'
 
 export type PageSettings = {
   title: string
@@ -9,9 +12,14 @@ export type PageSettings = {
   tags: string
   metaTitle: string
   metaDescription: string
+  pageType?: PageType
+  systemKey?: SystemPageKey | ''
+  postCategory?: string
+  featuredImage: Media | null
+  ogImage: Media | null
 }
 
-export type VisualComponents = {
+export type VisualComponents = HomeComponents & {
   Hero: {
     headline: string
     subtitle: string
@@ -57,6 +65,11 @@ export type VisualComponents = {
     gap: number
   }
   Spacer: { height: number }
+  ColorSearch: FeatureSettings
+  ColorList: FeatureSettings
+  Quiz: FeatureSettings
+  GalleryFeed: FeatureSettings
+  PostFeed: FeatureSettings
 }
 
 export type VisualConfig = Config<VisualComponents, PageSettings>

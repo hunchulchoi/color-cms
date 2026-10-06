@@ -1,7 +1,15 @@
 import type { CollectionConfig } from 'payload'
+import {
+  revalidateContentAfterChange,
+  revalidateContentAfterDelete,
+} from '../hooks/revalidate-content'
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: '미디어', plural: '미디어' },
+  hooks: {
+    afterChange: [revalidateContentAfterChange],
+    afterDelete: [revalidateContentAfterDelete],
+  },
   access: {
     read: () => true,
     create: ({ req }) => Boolean(req.user),

@@ -3,6 +3,7 @@ import type { Page } from '@/payload-types'
 import { mediaObject } from '@/lib/media'
 import { createVisualConfig } from './config'
 import type { VisualData, PageSettings } from './types'
+import { pageTypeFromDocument } from '../page-model'
 
 export function settingsFromPage(page?: Partial<Page> | null): PageSettings {
   return {
@@ -13,6 +14,15 @@ export function settingsFromPage(page?: Partial<Page> | null): PageSettings {
     tags: page?.tags?.map((item) => item.tag).join(', ') || '',
     metaTitle: page?.seo?.metaTitle || '',
     metaDescription: page?.seo?.metaDescription || '',
+    featuredImage: mediaObject(page?.featuredImage),
+    ogImage: mediaObject(page?.seo?.ogImage),
+    pageType: page ? pageTypeFromDocument(page) : 'page',
+    systemKey: page?.systemKey || '',
+    postCategory: String(
+      typeof page?.postCategory === 'object' && page.postCategory
+        ? page.postCategory.id
+        : page?.postCategory || '',
+    ),
   }
 }
 

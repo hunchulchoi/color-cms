@@ -1,7 +1,7 @@
 import type { Endpoint } from 'payload'
-import { revalidatePath } from 'next/cache'
 import type { Page as PageDocument } from '@/payload-types'
 import type { VisualData } from '@/lib/visual/types'
+import { hydrateHomeData } from '@/lib/visual/hydrate-home'
 import { normalizeVisualData } from '@/lib/visual/validate'
 
 export const saveVisualPage: Endpoint = {
@@ -81,7 +81,14 @@ export const saveVisualPage: Endpoint = {
         )
     }
     const data = {
+      pageType: settings.pageType || 'page',
+      systemKey: settings.systemKey || null,
+      postCategory:
+        settings.pageType === 'post' && settings.postCategory
+          ? Number(settings.postCategory)
+          : null,
       title: settings.title.trim(),
+      featuredImage: settings.featuredImage?.id || null,
       slug: settings.slug,
       category: settings.category,
       layoutType: settings.layoutType,
@@ -94,6 +101,7 @@ export const saveVisualPage: Endpoint = {
         ...previous?.seo,
         metaTitle: settings.metaTitle,
         metaDescription: settings.metaDescription,
+        ogImage: settings.ogImage?.id || null,
       },
       visualContent,
       _status: body.status as 'draft' | 'published',
@@ -115,19 +123,15 @@ export const saveVisualPage: Endpoint = {
           overrideAccess: false,
           req,
         })
-    if (body.status === 'published') {
-      revalidatePath('/')
-      revalidatePath('/stories')
-      revalidatePath(`/pages/${result.slug}`)
-      if (previous?.slug && previous.slug !== result.slug)
-        revalidatePath(`/pages/${previous.slug}`)
-    }
     return Response.json({
       id: result.id,
       updatedAt: result.updatedAt,
       status: body.status,
       slug: result.slug,
-      data: result.visualContent,
+      data: await hydrateHomeData(
+        req.payload,
+        result.visualContent as unknown as VisualData,
+      ),
     })
   },
 }

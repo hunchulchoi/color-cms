@@ -7,9 +7,13 @@ import { mediaObject, mediaSrc } from '@/lib/media'
 export function GalleryExperience({
   galleries,
   categories,
+  showFilters = true,
+  emptyText = '이 카테고리의 장면을 준비하고 있어요.',
 }: {
   galleries: Gallery[]
   categories: GalleryCategory[]
+  showFilters?: boolean
+  emptyText?: string
 }) {
   const [category, setCategory] = useState<number | null>(null)
   const [selected, setSelected] = useState<number | null>(null)
@@ -19,7 +23,7 @@ export function GalleryExperience({
       (gallery) =>
         !category ||
         (typeof gallery.category === 'object'
-          ? gallery.category.id
+          ? gallery.category?.id
           : gallery.category) === category,
     )
     .flatMap((gallery) =>
@@ -34,7 +38,7 @@ export function GalleryExperience({
                 media,
                 category:
                   typeof gallery.category === 'object'
-                    ? gallery.category.title
+                    ? gallery.category?.title || ''
                     : '',
               },
             ]
@@ -53,24 +57,30 @@ export function GalleryExperience({
   const touchStart = useRef<number | null>(null)
   return (
     <>
-      <div className="gallery-filter" role="group" aria-label="갤러리 카테고리">
-        <button
-          aria-pressed={category === null}
-          onClick={() => setCategory(null)}
+      {showFilters && (
+        <div
+          className="gallery-filter"
+          role="group"
+          aria-label="갤러리 카테고리"
         >
-          전체 <span>{galleries.length}</span>
-        </button>
-        {categories.map((item) => (
           <button
-            key={item.id}
-            aria-pressed={category === item.id}
-            onClick={() => setCategory(item.id)}
+            aria-pressed={category === null}
+            onClick={() => setCategory(null)}
           >
-            {item.title}
+            전체 <span>{galleries.length}</span>
           </button>
-        ))}
-        <span className="gallery-count">{items.length}개의 장면</span>
-      </div>
+          {categories.map((item) => (
+            <button
+              key={item.id}
+              aria-pressed={category === item.id}
+              onClick={() => setCategory(item.id)}
+            >
+              {item.title}
+            </button>
+          ))}
+          <span className="gallery-count">{items.length}개의 장면</span>
+        </div>
+      )}
       <div className="gallery-grid">
         {items.map((item, index) => (
           <button
@@ -99,7 +109,7 @@ export function GalleryExperience({
       </div>
       {items.length === 0 && (
         <div className="empty-state">
-          <p>이 카테고리의 장면을 준비하고 있어요.</p>
+          <p>{emptyText}</p>
         </div>
       )}
       <dialog

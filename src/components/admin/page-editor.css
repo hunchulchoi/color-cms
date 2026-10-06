@@ -353,3 +353,51 @@ body:has(.page-studio) .nav-toggler {
   border-radius: 6px;
   font-size: 12px;
 }
+.editor-category-field {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+}
+.editor-category-field input,
+.editor-category-field select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #deded8;
+  border-radius: 6px;
+  background: #fff;
+  color: #292d28;
+}
+.editor-category-field > div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.home-link-field {
+  border: 1px solid #deded8;
+  border-radius: 6px;
+  padding: 12px;
+  min-width: 0;
+}
+.home-link-field input[type='checkbox'] {
+  width: auto;
+}
+.home-selected-list {
+  margin: 0;
+  padding-left: 20px;
+}
+.home-selected-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-block: 6px;
+}
+.home-selected-list span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.home-selected-list button {
+  padding: 4px;
+  cursor: pointer;
+}
