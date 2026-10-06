@@ -37,7 +37,7 @@ npx --yes pnpm@10.30.3 seed:demo
 
 `INTERNAL_SERVER_URL`은 서버가 사이트 공유 이미지 원본을 가져올 때 사용하는 앱 내부 주소다. Compose에서는 `http://127.0.0.1:3100`으로 지정하며, 방문자용 canonical/metadata 주소는 `NEXT_PUBLIC_SERVER_URL`을 사용한다.
 
-개발 Compose는 데모 로그인을 켜고 `demo@colorarchive.local` / `demo1234` 계정을 기본 제공한다. 계정이 필요하면 `docker compose exec app pnpm payload run scripts/create-demo-admin.ts`로 생성하거나 갱신한다. 관리자 로그인 화면의 데모 버튼은 이 기능이 켜졌을 때만 보인다. `ENABLE_DEMO_LOGIN=false`로 끌 수 있고, `NODE_ENV=production`에서는 데모 진입이 차단된다.
+개발 Compose는 데모 로그인을 켜고 `demo@colorarchive.local` / `demo1234` 계정을 기본 제공한다. 계정이 필요하면 `docker compose exec app pnpm payload run scripts/create-demo-admin.ts`로 생성하거나 갱신한다. 관리자 로그인 화면의 데모 버튼은 이 기능이 켜졌을 때만 보인다. `ENABLE_DEMO_LOGIN=false`로 끌 수 있다. 운영 배포는 `docker-compose.yml`의 동일한 변수로 제어한다.
 
 ## CMS-801~804 공통 설정 적용 기록 (2026-10-06)
 

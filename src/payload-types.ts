@@ -958,7 +958,7 @@ export interface FooterSetting {
     | null;
   showAdminLink?: boolean | null;
   /**
-   * 개발 환경에서 ENABLE_DEMO_LOGIN=true와 데모 계정 환경변수가 설정된 경우에만 표시합니다. 운영 환경에서는 항상 비활성화됩니다.
+   * ENABLE_DEMO_LOGIN=true와 데모 계정 환경변수가 설정된 경우에만 표시합니다.
    */
   showDemoLogin?: boolean | null;
   _status?: ('draft' | 'published') | null;

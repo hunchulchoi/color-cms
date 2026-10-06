@@ -16,7 +16,6 @@ export const FOOTER_BOTTOM_LINKS = [
 ] as const
 export function demoLoginEnabled() {
   return (
-    process.env.NODE_ENV === 'development' &&
     process.env.ENABLE_DEMO_LOGIN === 'true' &&
     Boolean(process.env.DEMO_ADMIN_EMAIL && process.env.DEMO_ADMIN_PASSWORD)
   )
