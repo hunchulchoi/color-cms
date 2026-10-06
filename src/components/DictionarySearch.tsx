@@ -2,6 +2,12 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search, X, ArrowRight } from 'lucide-react'
+import {
+  dictionaryUI,
+  dictionaryText,
+  recommendedTerms,
+  type DictionaryUI,
+} from '@/lib/dictionary-ui'
 import { ColorCard, type ColorSummary } from './ColorCard'
 type Results = {
   docs: ColorSummary[]
@@ -14,17 +20,21 @@ export function DictionarySearch({
   initial,
   initialQuery,
   syncURL = true,
-  emptyText = '다른 이름이나 초성으로 찾아보세요.',
+  emptyText,
+  ui,
 }: {
   initial: Results
   initialQuery: string
   syncURL?: boolean
   emptyText?: string
+  ui?: Partial<DictionaryUI>
 }) {
+  const copy = dictionaryUI(ui)
+  const emptyDescription = ui?.emptyText || emptyText || copy.emptyText
   const router = useRouter()
   const searchID = useId()
   const [query, setQuery] = useState(initialQuery)
-  const [page, setPage] = useState(1)
+  const [page, setPage] = useState(initial.page)
   const [results, setResults] = useState(initial)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -47,8 +57,7 @@ export function DictionarySearch({
           `/api/dictionary/search?q=${encodeURIComponent(query)}&page=${page}`,
           { signal: controller.signal },
         )
-        if (!response.ok)
-          throw new Error('검색 결과를 불러오지 못했습니다. 다시 시도해주세요.')
+        if (!response.ok) throw new Error(copy.errorText)
         const result: Results = await response.json()
         if (controller.signal.aborted) return
         setResults(result)
@@ -64,11 +73,7 @@ export function DictionarySearch({
           )
       } catch (cause) {
         if (!controller.signal.aborted)
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : '검색 오류가 발생했습니다.',
-          )
+          setError(cause instanceof Error ? cause.message : copy.errorText)
       } finally {
         if (!controller.signal.aborted) setBusy(false)
       }
@@ -77,7 +82,7 @@ export function DictionarySearch({
       controller.abort()
       clearTimeout(timer)
     }
-  }, [query, page, syncURL])
+  }, [query, page, syncURL, copy.errorText])
   useEffect(() => {
     setActive(-1)
   }, [query])
@@ -98,7 +103,7 @@ export function DictionarySearch({
       >
         <Search size={22} aria-hidden="true" />
         <label className="sr-only" htmlFor={searchID}>
-          컬러 사전 검색
+          {copy.searchLabel}
         </label>
         <input
           id={searchID}
@@ -106,7 +111,7 @@ export function DictionarySearch({
           maxLength={80}
           value={query}
           autoComplete="off"
-          placeholder="색 이름, 느낌, 초성으로 검색해보세요"
+          placeholder={copy.placeholder}
           role="combobox"
           aria-expanded={showSuggestions}
           aria-controls={`${searchID}-suggestions`}
@@ -137,7 +142,7 @@ export function DictionarySearch({
         {query && (
           <button
             type="button"
-            aria-label="검색어 지우기"
+            aria-label={copy.clearLabel}
             onClick={() => {
               setQuery('')
               setPage(1)
@@ -178,25 +183,31 @@ export function DictionarySearch({
           ))}
         </ul>
       )}
-      <div className="search-suggestions">
-        <span>이렇게 찾아보세요</span>
-        {['숲', '노을', 'ㅅㅎ', '#D9A38F'].map((word) => (
-          <button
-            type="button"
-            key={word}
-            onClick={() => {
-              setQuery(word)
-              setPage(1)
-            }}
-          >
-            {word} <ArrowRight size={12} />
-          </button>
-        ))}
-      </div>
+      {recommendedTerms(copy.recommendations).length > 0 && (
+        <div className="search-suggestions">
+          <span>{copy.recommendationsLabel}</span>
+          {recommendedTerms(copy.recommendations).map((word) => (
+            <button
+              type="button"
+              key={word}
+              onClick={() => {
+                setQuery(word)
+                setPage(1)
+              }}
+            >
+              {word} <ArrowRight size={12} />
+            </button>
+          ))}
+        </div>
+      )}
       <div className="results-heading">
-        <h2>{query ? `“${query}” 검색 결과` : '모든 색의 기록'}</h2>
+        <h2>
+          {query ? dictionaryText(copy.resultsTitle, { query }) : copy.allTitle}
+        </h2>
         <span role="status">
-          {busy ? '검색 중…' : `${results.totalDocs}개의 색`}
+          {busy
+            ? copy.loadingText
+            : dictionaryText(copy.countLabel, { count: results.totalDocs })}
         </span>
       </div>
       {error && (
@@ -216,8 +227,8 @@ export function DictionarySearch({
       {!busy && !error && results.docs.length === 0 && (
         <div className="empty-state">
           <span aria-hidden="true">◯</span>
-          <h3>아직 기록하지 않은 색이에요.</h3>
-          <p>{emptyText}</p>
+          <h3>{copy.emptyTitle}</h3>
+          <p>{emptyDescription}</p>
           <button
             className="button secondary"
             type="button"
@@ -226,7 +237,7 @@ export function DictionarySearch({
               setPage(1)
             }}
           >
-            전체 색 보기
+            {copy.allButton}
           </button>
         </div>
       )}
@@ -236,7 +247,7 @@ export function DictionarySearch({
             disabled={page <= 1 || busy}
             onClick={() => setPage(page - 1)}
           >
-            이전
+            {copy.previousLabel}
           </button>
           <span>
             {results.page} / {results.totalPages}
@@ -245,7 +256,7 @@ export function DictionarySearch({
             disabled={!results.hasNextPage || busy}
             onClick={() => setPage(page + 1)}
           >
-            다음
+            {copy.nextLabel}
           </button>
         </nav>
       )}

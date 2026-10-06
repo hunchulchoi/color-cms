@@ -18,6 +18,10 @@ export function PageManagementLinks() {
         홈 편집
       </Link>
       <Link href={listPath('system')}>기능 화면</Link>
+      <Link href="/admin/collections/pages?where[systemKey][equals]=dictionary">
+        사전 화면 편집
+      </Link>
+      <Link href="/admin/collections/dictionary">사전 항목 관리</Link>
       <Link href={listPath('page')}>일반 페이지</Link>
       <Link href={listPath('post')}>포스트</Link>
       <Link href="/admin/collections/pages/create?pageType=page">

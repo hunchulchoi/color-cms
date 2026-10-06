@@ -13,6 +13,11 @@ export const Dictionary: CollectionConfig = {
     useAsTitle: 'term',
     group: '컬러 사전',
     defaultColumns: ['term', 'slug', '_status'],
+    components: {
+      beforeListTable: [
+        '/components/admin/PageManagementLinks#PageManagementLinks',
+      ],
+    },
   },
   access: contentAccess,
   versions: { drafts: true, maxPerDoc: 20 },

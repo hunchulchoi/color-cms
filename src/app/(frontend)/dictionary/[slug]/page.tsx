@@ -6,6 +6,7 @@ import { findColor, mediaObject, mediaSrc } from '@/lib/content'
 import { CopyButton } from '@/components/CopyButton'
 import { Outlinks } from '@/components/Outlinks'
 import { contentMetadata } from '@/lib/site'
+import { findDictionaryUI } from '@/lib/dictionary-settings'
 export const revalidate = 60
 export async function generateMetadata({
   params,
@@ -27,11 +28,12 @@ export default async function ColorPage({
 }) {
   const color = await findColor((await params).slug)
   if (!color) notFound()
+  const ui = await findDictionaryUI()
   const image = mediaObject(color.featuredImage)
   return (
     <main>
       <div className="shell breadcrumb">
-        <Link href="/dictionary">컬러 사전</Link>
+        <Link href="/dictionary">{ui.breadcrumbLabel}</Link>
         <span>/</span>
         <span>{color.term}</span>
       </div>
@@ -40,11 +42,11 @@ export default async function ColorPage({
           className="detail-swatch"
           style={{ backgroundColor: color.colorCode.hex }}
         >
-          <span>COLOR ARCHIVE</span>
+          <span>{ui.detailSwatchLabel}</span>
           <span>{color.colorCode.hex}</span>
         </div>
         <div className="detail-copy">
-          <span className="eyebrow">A STORY IN EVERY SHADE</span>
+          <span className="eyebrow">{ui.detailEyebrow}</span>
           <h1>{color.term}</h1>
           <p className="detail-summary">{color.summary}</p>
           <div className="aliases">
@@ -81,10 +83,10 @@ export default async function ColorPage({
         <Outlinks links={color.relatedLinks} />
         <div className="detail-return">
           <Link className="text-link" href="/dictionary">
-            ← 다른 색 둘러보기
+            {ui.returnLabel}
           </Link>
           <Link className="text-link" href="/my-color">
-            나의 컬러 찾기 ↗
+            {ui.quizLabel}
           </Link>
         </div>
       </div>

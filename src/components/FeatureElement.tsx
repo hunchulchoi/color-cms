@@ -5,6 +5,7 @@ import { ColorCard } from './ColorCard'
 import { GalleryExperience } from './GalleryExperience'
 import { QuizExperience } from './QuizExperience'
 import { StoryCard } from './StoryCard'
+import type { ScreenRequest } from '@/lib/dictionary-ui'
 import {
   featureParameters,
   type FeatureType,
@@ -16,10 +17,12 @@ export function FeatureElement({
   kind,
   settings,
   initial,
+  request,
 }: {
   kind: FeatureType
   settings: FeatureSettings
   initial?: FeatureData
+  request?: ScreenRequest
 }) {
   const [data, setData] = useState<FeatureData | undefined>(initial)
   const [page, setPage] = useState(1)
@@ -37,6 +40,7 @@ export function FeatureElement({
     category,
   ).toString()
   useEffect(() => {
+    if (kind === 'ColorSearch' && initial) return
     const controller = new AbortController()
     setBusy(true)
     setError('')
@@ -58,7 +62,7 @@ export function FeatureElement({
         if (!controller.signal.aborted) setBusy(false)
       })
     return () => controller.abort()
-  }, [parameters])
+  }, [parameters, kind, initial])
   const filterable = kind === 'GalleryFeed' || kind === 'PostFeed'
   return (
     <section className="feature-element" aria-busy={busy}>
@@ -134,7 +138,7 @@ export function FeatureElement({
       {!data && !error && <p role="status">콘텐츠를 불러오는 중…</p>}
       {data?.kind === 'ColorSearch' && (
         <DictionarySearch
-          key={`${settings.query}:${data.colors?.map((color) => color.id).join(',')}:${data.totalDocs}`}
+          key={`${settings.query}:${data.page}`}
           initial={{
             docs: data.colors || [],
             totalDocs: data.totalDocs,
@@ -143,8 +147,9 @@ export function FeatureElement({
             hasNextPage: data.hasNextPage,
           }}
           initialQuery={settings.query}
-          syncURL={false}
+          syncURL={request !== undefined}
           emptyText={settings.emptyText}
+          ui={settings.dictionaryUI}
         />
       )}
       {data?.kind === 'ColorList' && (

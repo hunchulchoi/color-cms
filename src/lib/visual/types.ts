@@ -2,6 +2,7 @@ import type { Config, Data, Slot } from '@puckeditor/core'
 import type { Media, Page } from '@/payload-types'
 import type { PageType, SystemPageKey } from '../page-model'
 import type { FeatureSettings } from './features'
+import type { ScreenHeading } from '../screen-heading'
 import type { HomeComponents } from './home'
 
 export type PageSettings = {
@@ -20,6 +21,7 @@ export type PageSettings = {
 }
 
 export type VisualComponents = HomeComponents & {
+  ScreenHeading: ScreenHeading
   Hero: {
     headline: string
     subtitle: string

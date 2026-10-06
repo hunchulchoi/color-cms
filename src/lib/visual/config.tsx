@@ -7,6 +7,13 @@ import type { VisualConfig } from './types'
 import { PAGE_TYPE_OPTIONS, SYSTEM_PAGE_OPTIONS } from '../page-model'
 import { FeatureElement } from '@/components/FeatureElement'
 import { FEATURE_DEFAULTS, type FeatureType } from './features'
+import {
+  DICTIONARY_UI,
+  DICTIONARY_LABELS,
+  type DictionaryUI,
+} from '../dictionary-ui'
+import { SCREEN_HEADINGS } from '../screen-heading'
+import { ScreenHeadingView } from '@/components/ScreenHeadingView'
 import { homeComponents } from './home-config'
 
 const colorField: Field<string> = { type: 'text', label: '컬러 (#RRGGBB)' }
@@ -61,8 +68,34 @@ export function createVisualConfig(
         visible: !['ColorSearch', 'Quiz'].includes(kind),
       },
       quizSlug: { type: 'text', label: '퀴즈 선택', visible: kind === 'Quiz' },
+      ...(kind === 'ColorSearch'
+        ? {
+            dictionaryUI: {
+              type: 'object' as const,
+              label: '사전 검색·상세 화면 문구',
+              objectFields: Object.fromEntries(
+                Object.entries(DICTIONARY_LABELS).map(([name, label]) => [
+                  name,
+                  {
+                    type: [
+                      'recommendations',
+                      'emptyText',
+                      'errorText',
+                    ].includes(name)
+                      ? 'textarea'
+                      : 'text',
+                    label,
+                  },
+                ]),
+              ) as Record<keyof DictionaryUI, Field<string>>,
+            },
+          }
+        : {}),
     },
-    defaultProps: { ...FEATURE_DEFAULTS },
+    defaultProps: {
+      ...FEATURE_DEFAULTS,
+      ...(kind === 'ColorSearch' ? { dictionaryUI: { ...DICTIONARY_UI } } : {}),
+    },
     render: (settings) => <FeatureElement kind={kind} settings={settings} />,
   })
   return {
@@ -78,7 +111,14 @@ export function createVisualConfig(
       },
       content: {
         title: '콘텐츠',
-        components: ['Hero', 'Body', 'Image', 'Gallery', 'Link'],
+        components: [
+          'ScreenHeading',
+          'Hero',
+          'Body',
+          'Image',
+          'Gallery',
+          'Link',
+        ],
       },
       layout: { title: '레이아웃', components: ['Columns', 'Spacer'] },
       features: {
@@ -163,6 +203,20 @@ export function createVisualConfig(
     },
     components: {
       ...homeComponents(media, color),
+      ScreenHeading: {
+        label: '기능 화면 제목·배너',
+        fields: {
+          headline: { type: 'text', label: '화면 제목' },
+          subtitle: { type: 'textarea', label: '화면 소개' },
+          eyebrow: { type: 'text', label: '영문 보조 문구' },
+          indexLabel: { type: 'text', label: '우측 작은 문구' },
+          image: { ...media, label: '화면 배너 (선택)' },
+          backgroundColor: { ...color, label: '배경색' },
+          textColor: { ...color, label: '본문색' },
+        },
+        defaultProps: SCREEN_HEADINGS.dictionary,
+        render: (settings) => <ScreenHeadingView {...settings} />,
+      },
       ColorSearch: feature('ColorSearch', '컬러 사전 검색'),
       ColorList: feature('ColorList', '컬러 목록'),
       Quiz: feature('Quiz', '나의 컬러 퀴즈'),

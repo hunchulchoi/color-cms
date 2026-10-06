@@ -7,6 +7,8 @@ import { embedURL } from '@/lib/video'
 import { validatePageIdentity } from '../page-model'
 import { featureIDs, isFeatureType } from './features'
 import { isHomeType, type HomeBase } from './home'
+import { dictionaryUI } from '../dictionary-ui'
+import { screenHeading } from '../screen-heading'
 import { normalizeHomeLink } from './validate-home'
 
 const config = createVisualConfig()
@@ -106,10 +108,22 @@ export async function normalizeVisualData(
             ['primary', 'secondary', 'link'].includes(name)
           ) {
             props[name] = normalizeHomeLink(v)
+          } else if (type === 'ColorSearch' && name === 'dictionaryUI') {
+            try {
+              props[name] = dictionaryUI(v)
+            } catch (cause) {
+              invalid(
+                cause instanceof Error
+                  ? cause.message
+                  : '사전 문구를 확인하세요.',
+              )
+            }
           } else if (name === 'media' || name === 'image') {
             props[name] = await media(v)
             if (
-              (type === 'Hero' || isHomeType(type)) &&
+              (type === 'Hero' ||
+                type === 'ScreenHeading' ||
+                isHomeType(type)) &&
               record(props[name]) &&
               !String(props[name].mimeType).startsWith('image/')
             )
@@ -177,6 +191,25 @@ export async function normalizeVisualData(
                 invalid('YouTube 또는 Vimeo 링크를 입력하세요.')
             }
             props[name] = name === 'content' ? cleanHTML(v) : v
+          }
+        }
+        if (type === 'ScreenHeading') {
+          if (
+            depth > 0 ||
+            rootInput.pageType !== 'system' ||
+            rootInput.systemKey === 'home'
+          )
+            invalid(
+              '기능 화면 제목은 홈을 제외한 기능 화면의 최상위에 배치하세요.',
+            )
+          try {
+            screenHeading(props)
+          } catch (cause) {
+            invalid(
+              cause instanceof Error
+                ? cause.message
+                : '화면 제목을 확인하세요.',
+            )
           }
         }
         if (isHomeType(type)) {
@@ -357,6 +390,8 @@ export function validatePublishedContent(data: VisualData): void {
     for (const item of items) {
       if (isHomeType(item.type) && (item.props as HomeBase).visible === 'hide')
         continue
+      if (item.type === 'ScreenHeading' && !item.props.headline.trim())
+        invalid('기능 화면 제목을 입력한 뒤 발행하세요.')
       if (item.type === 'HomeHero') homeHeroCount++
       if (
         item.type === 'HomeHero' &&

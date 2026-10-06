@@ -2357,3 +2357,10 @@ p {
 .home-managed .gallery-invitation > p {
   color: var(--home-custom-color, var(--muted));
 }
+
+.managed-screen-heading .screen-banner {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: auto;
+  margin-top: 1.5rem;
+}

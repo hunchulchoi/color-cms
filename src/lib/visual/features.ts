@@ -4,6 +4,7 @@ import type {
   GalleryCategory,
   Page,
 } from '@/payload-types'
+import type { DictionaryUI } from '../dictionary-ui'
 import type { QuizModel } from '@/lib/quiz'
 
 export const FEATURE_TYPES = [
@@ -23,6 +24,7 @@ export type FeatureSettings = {
   selectedIDs: string
   query: string
   quizSlug: string
+  dictionaryUI?: DictionaryUI
 }
 export type FeatureData = {
   kind: FeatureType
