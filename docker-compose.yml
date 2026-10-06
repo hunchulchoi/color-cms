@@ -13,6 +13,8 @@
 #   S3_ENDPOINT=http://minio:9000, S3_PUBLIC_URL=http://s3.devfor.link
 #   S3_BUCKET=color-cms, S3_REGION=us-east-1, S3_FORCE_PATH_STYLE=true
 #   AWS_* 미설정 시 S3_* 값을 그대로 사용
+#   ENABLE_DEMO_LOGIN=true, DEMO_ADMIN_EMAIL=demo@colorarchive.local,
+#   DEMO_ADMIN_PASSWORD=demo1234  (코드가 NODE_ENV=development일 때만 활성화)
 #   TRAEFIK_NETWORK=traefik_default, POSTGRES_NETWORK=postgres_default,
 #   MINIO_NETWORK=minio_default
 services:
@@ -29,6 +31,9 @@ services:
         NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:-https://color-cms.devfor.link}
     environment:
       NODE_ENV: production
+      ENABLE_DEMO_LOGIN: ${ENABLE_DEMO_LOGIN:-true}
+      DEMO_ADMIN_EMAIL: ${DEMO_ADMIN_EMAIL:-demo@colorarchive.local}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-demo1234}
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:?PAYLOAD_SECRET required}
       NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:-https://color-cms.devfor.link}
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL required}
