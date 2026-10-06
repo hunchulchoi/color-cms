@@ -6,25 +6,20 @@ import {
   revalidateContentAfterChange,
   revalidateContentAfterDelete,
 } from '../hooks/revalidate-content'
+import { ensureOptionKeys, validateQuizOptions } from '../lib/quiz-authoring'
 const optionValidator =
   (min: number, max = Infinity) =>
-  (value: unknown) => {
-    if (!Array.isArray(value) || value.length < min || value.length > max)
-      return `선택지는 ${min}개 이상${Number.isFinite(max) ? ` ${max}개 이하` : ''}로 입력하세요.`
-    const keys = value.map((item) => item.optionKey)
-    return (
-      new Set(keys).size === keys.length ||
-      '선택지 ID는 문항 안에서 중복될 수 없습니다.'
-    )
-  }
+  (value: unknown) =>
+    validateQuizOptions(value, min, max)
 const optionKey = {
   name: 'optionKey',
   type: 'text' as const,
   required: true,
   label: '선택지 ID',
+  defaultValue: () => `choice-${crypto.randomUUID()}`,
   admin: {
-    description:
-      '영문·숫자·하이픈으로 지정합니다. 분기 연결 후에는 유지하세요.',
+    hidden: true,
+    description: '연결 키는 저장 시 자동 생성되고 기존 선택지는 유지합니다.',
   },
   validate: (value: string | null | undefined) =>
     Boolean(value && /^[a-zA-Z0-9_-]+$/.test(value)) ||
@@ -39,6 +34,23 @@ export const QuizQuestions: CollectionConfig = {
   hooks: {
     afterChange: [revalidateContentAfterChange],
     afterDelete: [revalidateContentAfterDelete],
+    beforeValidate: [
+      ({ data, originalDoc }) => {
+        if (!data?.options) return data
+        try {
+          data.options = ensureOptionKeys(
+            data.options,
+            originalDoc?.options || [],
+          )
+        } catch (cause) {
+          throw new APIError(
+            cause instanceof Error ? cause.message : '선택지를 확인하세요.',
+            400,
+          )
+        }
+        return data
+      },
+    ],
     beforeChange: [
       async ({ data, originalDoc, req }) => {
         if (!originalDoc?.id || !data.options || data._status === 'draft')
@@ -72,6 +84,16 @@ export const QuizQuestions: CollectionConfig = {
     slugField,
     { name: 'prompt', type: 'text', required: true, label: '첫 번째 질문' },
     {
+      name: 'connections',
+      type: 'ui',
+      admin: {
+        components: {
+          Field:
+            '/components/admin/QuizConnectionSummary#QuizConnectionSummary',
+        },
+      },
+    },
+    {
       name: 'options',
       type: 'array',
       required: true,
@@ -100,6 +122,19 @@ export const QuizRules: CollectionConfig = {
     beforeValidate: [
       ({ data, originalDoc }) => {
         if (!data) return data
+        if (data.q2Options) {
+          try {
+            data.q2Options = ensureOptionKeys(
+              data.q2Options,
+              originalDoc?.q2Options || [],
+            )
+          } catch (cause) {
+            throw new APIError(
+              cause instanceof Error ? cause.message : '선택지를 확인하세요.',
+              400,
+            )
+          }
+        }
         const doc = { ...originalDoc, ...data }
         const question =
           typeof doc.question === 'object' ? doc.question?.id : doc.question
@@ -118,6 +153,8 @@ export const QuizRules: CollectionConfig = {
           collection: 'quiz-questions',
           id,
           req,
+          draft: false,
+          overrideAccess: false,
           depth: 0,
         })
         if (
@@ -127,7 +164,7 @@ export const QuizRules: CollectionConfig = {
           )
         )
           throw new APIError(
-            '공개된 첫 번째 질문의 선택지 ID를 입력하세요.',
+            '발행된 첫 번째 질문에 속한 선택지를 선택하세요.',
             400,
           )
         for (const option of doc.q2Options || []) {
@@ -139,6 +176,8 @@ export const QuizRules: CollectionConfig = {
             collection: 'dictionary',
             id: colorID,
             req,
+            draft: false,
+            overrideAccess: false,
             depth: 0,
           })
           if (color._status !== 'published')
@@ -163,7 +202,13 @@ export const QuizRules: CollectionConfig = {
       name: 'q1OptionKey',
       type: 'text',
       required: true,
-      label: '첫 번째 선택지 ID',
+      label: '첫 번째 선택지',
+      admin: {
+        components: {
+          Field: '/components/admin/QuizFirstOptionField#QuizFirstOptionField',
+        },
+        description: '첫 번째 질문을 선택한 뒤 선택지 이름으로 연결하세요.',
+      },
     },
     { name: 'q2Prompt', type: 'text', required: true, label: '두 번째 질문' },
     {
