@@ -1,0 +1,50 @@
+name: color-cms-tdd
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cms_tdd
+      POSTGRES_PASSWORD: local-test-only
+      POSTGRES_DB: color_cms_tdd
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U cms_tdd -d color_cms_tdd']
+      interval: 2s
+      timeout: 2s
+      retries: 20
+    tmpfs:
+      - /var/lib/postgresql/data:rw,size=512m
+  app:
+    image: color-cms-app
+    command:
+      ['pnpm', 'exec', 'next', 'dev', '--hostname', '0.0.0.0', '--port', '3101']
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ['127.0.0.1:3101:3101']
+    volumes:
+      - ..:/app
+      - dependencies:/app/node_modules:ro
+    tmpfs:
+      - /app/.next:rw,size=1g
+      - /tmp:rw,size=128m
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgres://cms_tdd:local-test-only@db:5432/color_cms_tdd
+      PAYLOAD_SECRET: local-cms-integration-secret-do-not-use-in-production
+      PAYLOAD_DB_PUSH: 'false'
+      CMS_INTEGRATION_TEST: 'true'
+      NEXT_PUBLIC_SERVER_URL: http://127.0.0.1:3101
+      INTERNAL_SERVER_URL: http://127.0.0.1:3101
+      SMOKE_BASE_URL: http://127.0.0.1:3101
+      ENABLE_DEMO_LOGIN: 'false'
+      S3_BUCKET: local-cms-integration-unused
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY_ID: local-unused
+      S3_SECRET_ACCESS_KEY: local-unused
+      S3_ENDPOINT: http://127.0.0.1:1
+      S3_PUBLIC_URL: http://127.0.0.1:1
+      S3_FORCE_PATH_STYLE: 'true'
+volumes:
+  dependencies:
+    external: true
+    name: ${CMS_TEST_DEPENDENCIES_VOLUME:?Set CMS_TEST_DEPENDENCIES_VOLUME to the development node_modules volume}

@@ -1,5 +1,6 @@
 import { resolveFeature } from '@/lib/visual/resolve-feature'
 import type { FeatureType, FeatureSettings } from '@/lib/visual/features'
+import { publicFeatureSettings } from '@/lib/visual/features'
 import { FeatureElement } from './FeatureElement'
 import type { ScreenRequest } from '@/lib/dictionary-ui'
 export async function FeatureServer({
@@ -11,10 +12,11 @@ export async function FeatureServer({
   settings: FeatureSettings
   request?: ScreenRequest
 }) {
+  const publicSettings = publicFeatureSettings(settings)
   const effective =
     request?.query !== undefined
-      ? { ...settings, query: request.query }
-      : settings
+      ? { ...publicSettings, query: request.query }
+      : publicSettings
   return (
     <FeatureElement
       kind={kind}

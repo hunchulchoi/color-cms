@@ -29,6 +29,7 @@
     "seed:footer": "payload run scripts/seed-footer.ts",
     "test:browser": "playwright test",
     "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:cms-integration": "payload run scripts/test-cms-integration.ts",
     "test:page-migration": "payload run scripts/test-page-migration.ts",
     "test:content": "payload run scripts/test-content.ts",
     "test:admin": "payload run scripts/test-admin.ts",

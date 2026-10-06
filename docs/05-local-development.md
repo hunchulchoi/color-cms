@@ -113,6 +113,34 @@ npx --yes pnpm@10.30.3 test:smoke
 
 PC 시각 편집기 회귀 검사는 `NODE_ENV=production SMOKE_BASE_URL=http://127.0.0.1:3101 node --env-file=.env.test.local node_modules/payload/bin.js run scripts/test-editor-regressions.ts`로 실행한다. 테스트 서버·DB는 로컬 전용이어야 하고 Chrome이 설치되어 있어야 한다. 쿠키 인증을 검사하므로 앱 빌드와 실행의 `NEXT_PUBLIC_SERVER_URL`은 검사 서버 주소와 같아야 한다. 기존 앱이 실행 중이면 별도 디렉터리에서 빌드해 `.next` 충돌을 피한다.
 
+## 격리 CMS 저장·발행·복구 검사
+
+`infra/compose.cms-test.yaml`은 공유 개발 DB와 MinIO에 연결하지 않는 별도 검사 환경이다. 3101번 앱, `color_cms_tdd` PostgreSQL DB, 임시 메모리의 DB/`.next`를 사용한다. 미디어 업로드는 수행하지 않으며 S3 주소를 사용하지 않는 로컬 포트로 지정한다. DB는 컨테이너를 제거하거나 재시작하면 사라진다. 원격 DB를 복제하지 않고 검사 전용 콘텐츠를 만든다. 의존성 볼륨은 기존 앱에서 읽기 전용으로 재사용한다.
+
+먼저 기존 앱의 node_modules 볼륨 이름을 확인하고 `CMS_TEST_DEPENDENCIES_VOLUME`으로 지정한다. 값은 비밀값이 아니다. `.env`와 별도의 환경 파일을 `--env-file`로 지정한다.
+
+```sh
+docker inspect color-cms-app-1 --format '{{range .Mounts}}{{if eq .Destination "/app/node_modules"}}{{.Name}}{{end}}{{end}}'
+# 별도 환경 파일: CMS_TEST_DEPENDENCIES_VOLUME=<위 볼륨 이름>
+docker compose --env-file /private/tmp/color-cms-integration.env -f infra/compose.cms-test.yaml up -d db
+docker compose --env-file /private/tmp/color-cms-integration.env -f infra/compose.cms-test.yaml run --rm -e PAYLOAD_DB_PUSH=true -e CMS_TEST_PHASE=setup app pnpm test:cms-integration
+docker compose --env-file /private/tmp/color-cms-integration.env -f infra/compose.cms-test.yaml up -d app
+docker compose --env-file /private/tmp/color-cms-integration.env -f infra/compose.cms-test.yaml exec -T app pnpm test:cms-integration
+docker compose --env-file /private/tmp/color-cms-integration.env -f infra/compose.cms-test.yaml down
+```
+
+### 2026-10-06 통합 검사 체크포인트
+
+실제 발행 검사에서 Puck의 내부 `puck` 콜백이 FeatureServer를 통해 클라이언트에 전달되어 CMS 사전 발행 화면이 500을 반환하는 실패를 확인했다. 직렬화 회귀 테스트가 먼저 실패하는 것을 확인한 뒤, 저장된 기능 설정만 골라 전달하도록 수정했다. 편집기 객체를 변경하지 않고 URL 검색어·문구·이미지 설정을 보존한다.
+
+격리 DB에서 인증·비인증 차단, 질문/분기 자동 키 생성·이름/순서 변경 시 키 보존, 완성 퀴즈 조회, 사전/갤러리/이야기/퀴즈의 초안 저장→발행→수정 초안→재발행→이전 버전 초안 복원→확인 후 발행을 검사했다. 각 단계의 실제 공개 HTML과 사전 상세/퀴즈 결과 문구를 확인했다. 초안 저장·복원은 기존 공개본을 유지했다.
+
+퀴즈 일괄 복제는 새 주소·새 선택지 행 ID·질문/4개 분기 초안 상태·연결 키·원본/기존 결과 URL을 검사했다. 격리 PostgreSQL에 임시 트리거를 설치해 복제 중간에 오류를 일으킨 뒤 질문/선택지/분기/버전의 8개 테이블 건수가 변하지 않는 것을 확인했다. 트리거는 검사 후 제거하고 생성한 테스트 콘텐츠도 삭제한다.
+
+전체 단위 테스트 73개, 타입·포맷 검사 통과, 린트 오류 0·기존 migration 경고 4개다. 검사 스크립트에 원격 DB 주소를 주면 연결 전에 거절하는 실패 경로도 확인했다.
+
+현재 결과는 개발 서버의 HTTP/DB 통합 검사다. 추가로 실제 포스트 선별 순서·카테고리 우선순위·검색/분류 후 페이지 이동·빈 선택·공개 목록 링크, 복제한 질문/분기의 발행→운영 퀴즈 교체→원본 결과 URL 보존도 통과했다. 생성한 페이지·사전·질문·분기·계정은 검사 후 제거했다. 실제 관리자 폼 조작, 사용자 지정 이미지 업로드/공유, production 캐시, 비개발자 사용성 검수는 별도다. 원격 DB 백업/초안 이전과 Plane 전송은 자동 승인 검토가 구체적 사용자 승인을 요구하여 대기 중이다.
+
 ## 배포 준비와 제한
 
 현재 Compose의 app 서비스는 개발 서버용이며 app/nginx 컨테이너를 실행했다. 운영 배포 전에 프로덕션 이미지, DB migration, 백업 및 복구 절차를 준비해야 한다.

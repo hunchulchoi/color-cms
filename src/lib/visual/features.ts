@@ -60,6 +60,30 @@ export const FEATURE_DEFAULTS: FeatureSettings = {
   query: '',
   quizSlug: '',
 }
+export function publicFeatureSettings(
+  settings: FeatureSettings,
+): FeatureSettings {
+  const keys: (keyof FeatureSettings)[] = [
+    ...(Object.keys(FEATURE_DEFAULTS) as (keyof FeatureSettings)[]),
+    'dictionaryUI',
+    'quizUI',
+    'quizIntroImage',
+    'quizCalculatingImage',
+    'quizResultImage',
+    'quizShareImage',
+    'listingUI',
+    'categoryOrder',
+  ]
+  // Puck adds callbacks under `puck`; only persisted fields may cross RSC.
+  return {
+    ...FEATURE_DEFAULTS,
+    ...Object.fromEntries(
+      keys
+        .filter((key) => settings[key] !== undefined)
+        .map((key) => [key, settings[key]]),
+    ),
+  }
+}
 export function isFeatureType(value: unknown): value is FeatureType {
   return FEATURE_TYPES.some((type) => type === value)
 }
