@@ -27,6 +27,7 @@ import { PageVersionView as PageVersionView_c368488f611e7cefa83990f203d6bb36 } f
 import { PageVersionsView as PageVersionsView_ffbd4214d980b833ab0960525675963e } from '../../../components/admin/PageVersionsView'
 import { QuizConnectionSummary as QuizConnectionSummary_65134f3632e6df5edb5318816f34d3e7 } from '../../../components/admin/QuizConnectionSummary'
 import { QuizFirstOptionField as QuizFirstOptionField_cac334e0dc6da7e05369bf44d6cc77a5 } from '../../../components/admin/QuizFirstOptionField'
+import { DemoLoginButton as DemoLoginButton_ace33a16ad4d89585a46caaa007196c8 } from '../../../components/admin/DemoLoginButton'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
@@ -61,6 +62,7 @@ export const importMap = {
   "/components/admin/PageVersionsView#PageVersionsView": PageVersionsView_ffbd4214d980b833ab0960525675963e,
   "/components/admin/QuizConnectionSummary#QuizConnectionSummary": QuizConnectionSummary_65134f3632e6df5edb5318816f34d3e7,
   "/components/admin/QuizFirstOptionField#QuizFirstOptionField": QuizFirstOptionField_cac334e0dc6da7e05369bf44d6cc77a5,
+  "/components/admin/DemoLoginButton#DemoLoginButton": DemoLoginButton_ace33a16ad4d89585a46caaa007196c8,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }

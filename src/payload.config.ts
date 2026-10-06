@@ -29,6 +29,9 @@ export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || 'http://127.0.0.1:3100',
   admin: {
     user: 'users',
+    components: {
+      beforeLogin: ['/components/admin/DemoLoginButton#DemoLoginButton'],
+    },
     timezones: {
       defaultTimezone: 'Asia/Seoul',
       supportedTimezones: [{ label: '한국 표준시 (KST)', value: 'Asia/Seoul' }],

@@ -21,7 +21,9 @@ services:
       S3_PUBLIC_URL: ${S3_PUBLIC_URL:-http://s3.devfor.link}
       S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
       NODE_ENV: development
-      ENABLE_DEMO_LOGIN: ${ENABLE_DEMO_LOGIN:-false}
+      ENABLE_DEMO_LOGIN: ${ENABLE_DEMO_LOGIN:-true}
+      DEMO_ADMIN_EMAIL: ${DEMO_ADMIN_EMAIL:-demo@colorarchive.local}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-demo1234}
       NEXT_PUBLIC_SERVER_URL: http://127.0.0.1:${PROXY_PORT:-9080}
       INTERNAL_SERVER_URL: http://127.0.0.1:3100
     ports: ['127.0.0.1:${APP_PORT:-3100}:3100']
