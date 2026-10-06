@@ -7,6 +7,7 @@ import type {
 } from '@/payload-types'
 import type { DictionaryUI } from '../dictionary-ui'
 import type { QuizUI } from '../quiz-ui'
+import type { ListingUI } from '../listing-ui'
 import type { QuizModel } from '@/lib/quiz'
 import type { VisualData } from './types'
 
@@ -23,7 +24,7 @@ export type FeatureSettings = {
   description: string
   emptyText: string
   pageSize: number
-  sort: 'newest' | 'oldest' | 'title'
+  sort: 'newest' | 'oldest' | 'title' | 'selected'
   selectedIDs: string
   query: string
   quizSlug: string
@@ -33,6 +34,8 @@ export type FeatureSettings = {
   quizCalculatingImage?: Media | null
   quizResultImage?: Media | null
   quizShareImage?: Media | null
+  listingUI?: ListingUI
+  categoryOrder?: string
 }
 export type FeatureData = {
   kind: FeatureType
@@ -45,6 +48,7 @@ export type FeatureData = {
   page: number
   totalPages: number
   hasNextPage: boolean
+  category?: string
 }
 export const FEATURE_DEFAULTS: FeatureSettings = {
   title: '',
@@ -86,7 +90,7 @@ export function featureParameters(
   kind: FeatureType,
   settings: FeatureSettings,
   page = 1,
-  query = '',
+  query?: string,
   category = '',
 ) {
   return new URLSearchParams({
@@ -95,7 +99,8 @@ export function featureParameters(
     pageSize: String(settings.pageSize),
     sort: settings.sort,
     selectedIDs: settings.selectedIDs,
-    query: query || settings.query,
+    query: query ?? settings.query,
+    categoryOrder: settings.categoryOrder || '',
     quizSlug: settings.quizSlug,
     category,
   })

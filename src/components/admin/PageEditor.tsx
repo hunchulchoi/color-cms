@@ -89,6 +89,23 @@ for (const [kind, collection] of [
         collection={collection}
         value={value}
         onChange={onChange}
+        ordered
+      />
+    ),
+  }
+}
+for (const [kind, collection] of [
+  ['GalleryFeed', 'gallery-categories'],
+  ['PostFeed', 'post-categories'],
+] as const) {
+  config.components[kind].fields!.categoryOrder = {
+    type: 'custom',
+    render: ({ value, onChange }) => (
+      <ContentSelectionField
+        collection={collection}
+        value={value || ''}
+        onChange={onChange}
+        ordered
       />
     ),
   }

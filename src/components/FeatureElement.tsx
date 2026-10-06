@@ -7,6 +7,7 @@ import { QuizExperience } from './QuizExperience'
 import { StoryCard } from './StoryCard'
 import type { ScreenRequest } from '@/lib/dictionary-ui'
 import { quizUI } from '@/lib/quiz-ui'
+import { listingUI, listingText } from '@/lib/listing-ui'
 import Link from 'next/link'
 import {
   featureParameters,
@@ -27,14 +28,21 @@ export function FeatureElement({
   request?: ScreenRequest
 }) {
   const [data, setData] = useState<FeatureData | undefined>(initial)
-  const [page, setPage] = useState(1)
-  const [query, setQuery] = useState('')
-  const [input, setInput] = useState('')
-  const [category, setCategory] = useState('')
+  const [page, setPage] = useState(initial?.page || request?.page || 1)
+  const [query, setQuery] = useState(settings.query)
+  const [input, setInput] = useState(settings.query)
+  const [category, setCategory] = useState(
+    initial?.category ?? request?.category ?? '',
+  )
   const [busy, setBusy] = useState(!initial)
   const [error, setError] = useState('')
+  const [refresh, setRefresh] = useState(0)
   const inputID = useId()
   const quizCopy = quizUI(settings.quizUI)
+  const copy = listingUI(
+    settings.listingUI,
+    kind === 'PostFeed' ? 'PostFeed' : 'GalleryFeed',
+  )
   const parameters = featureParameters(
     kind,
     settings,
@@ -49,23 +57,42 @@ export function FeatureElement({
     setError('')
     fetch(`/api/features?${parameters}`, { signal: controller.signal })
       .then(async (response) => {
-        if (!response.ok) throw new Error('콘텐츠를 불러오지 못했습니다.')
+        if (!response.ok) throw new Error(copy.errorText)
         const result: FeatureData = await response.json()
-        if (!controller.signal.aborted) setData(result)
+        if (!controller.signal.aborted) {
+          setData(result)
+          if (request && (kind === 'GalleryFeed' || kind === 'PostFeed')) {
+            const params = new URLSearchParams()
+            if (query.trim() || settings.query) params.set('q', query)
+            if (category) params.set('category', category)
+            if (result.page > 1) params.set('page', String(result.page))
+            const path = kind === 'GalleryFeed' ? '/gallery' : '/stories'
+            window.history.replaceState(
+              null,
+              '',
+              `${path}${params.size ? `?${params}` : ''}`,
+            )
+          }
+        }
       })
-      .catch((cause) => {
-        if (!controller.signal.aborted)
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : '콘텐츠를 불러오지 못했습니다.',
-          )
+      .catch(() => {
+        if (!controller.signal.aborted) setError(copy.errorText)
       })
       .finally(() => {
         if (!controller.signal.aborted) setBusy(false)
       })
     return () => controller.abort()
-  }, [parameters, kind, initial])
+  }, [
+    parameters,
+    kind,
+    initial,
+    copy.errorText,
+    request,
+    query,
+    category,
+    settings.query,
+    refresh,
+  ])
   const filterable = kind === 'GalleryFeed' || kind === 'PostFeed'
   return (
     <section className="feature-element" aria-busy={busy}>
@@ -88,25 +115,27 @@ export function FeatureElement({
               event.preventDefault()
               setQuery(input)
               setPage(1)
+              setRefresh((value) => value + 1)
             }}
           >
-            <label htmlFor={inputID}>콘텐츠 검색</label>
+            <label htmlFor={inputID}>{copy.searchLabel}</label>
             <input
               id={inputID}
               type="search"
               maxLength={80}
               value={input}
+              placeholder={copy.placeholder}
               onChange={(event) => setInput(event.target.value)}
             />
             <button className="button" type="submit" disabled={busy}>
-              검색
+              {copy.searchButton}
             </button>
           </form>
           {!!data?.categories?.length && (
             <div
               className="gallery-filter"
               role="group"
-              aria-label="콘텐츠 카테고리"
+              aria-label={copy.categoriesLabel}
             >
               <button
                 aria-pressed={!category}
@@ -115,7 +144,7 @@ export function FeatureElement({
                   setPage(1)
                 }}
               >
-                전체
+                {copy.allLabel}
               </button>
               {data.categories.map((item) => (
                 <button
@@ -138,7 +167,7 @@ export function FeatureElement({
           {error}
         </p>
       )}
-      {!data && !error && <p role="status">콘텐츠를 불러오는 중…</p>}
+      {!data && !error && <p role="status">{copy.loadingText}</p>}
       {data?.kind === 'ColorSearch' && (
         <DictionarySearch
           key={`${settings.query}:${data.page}`}
@@ -154,6 +183,13 @@ export function FeatureElement({
           emptyText={settings.emptyText}
           ui={settings.dictionaryUI}
         />
+      )}
+      {filterable && data && (
+        <p className="story-result-count" role="status">
+          {busy
+            ? copy.loadingText
+            : listingText(copy.countLabel, { count: data.totalDocs })}
+        </p>
       )}
       {data?.kind === 'ColorList' && (
         <div className="color-grid">
@@ -176,6 +212,7 @@ export function FeatureElement({
           categories={[]}
           showFilters={false}
           emptyText={settings.emptyText}
+          ui={settings.listingUI}
         />
       )}
       {data?.kind === 'Quiz' &&
@@ -200,18 +237,23 @@ export function FeatureElement({
       {data &&
         !['ColorSearch', 'Quiz', 'GalleryFeed'].includes(kind) &&
         !busy &&
-        data.totalDocs === 0 && (
-          <p className="empty-state">{settings.emptyText}</p>
+        (data.kind === 'PostFeed'
+          ? !data.posts?.length
+          : !data.colors?.length) && (
+          <div className="empty-state">
+            <h2>{filterable ? copy.emptyTitle : settings.emptyText}</h2>
+            {filterable && <p>{copy.emptyText}</p>}
+          </div>
         )}
       {data &&
         !['ColorSearch', 'Quiz'].includes(kind) &&
-        data.totalPages > 1 && (
+        (data.totalPages > 1 || data.page > 1) && (
           <nav className="pagination" aria-label="콘텐츠 페이지">
             <button
               disabled={busy || page <= 1}
               onClick={() => setPage(page - 1)}
             >
-              이전
+              {copy.previousLabel}
             </button>
             <span>
               {data.page} / {data.totalPages}
@@ -220,7 +262,7 @@ export function FeatureElement({
               disabled={busy || !data.hasNextPage}
               onClick={() => setPage(page + 1)}
             >
-              다음
+              {copy.nextLabel}
             </button>
           </nav>
         )}

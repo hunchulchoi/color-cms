@@ -1,6 +1,11 @@
-import { cms, findSystemPage } from '@/lib/content'
+import { findSystemPage } from '@/lib/content'
 import { SystemScreen } from '@/components/SystemScreen'
-import { GalleryExperience } from '@/components/GalleryExperience'
+import { FeatureServer } from '@/components/FeatureServer'
+import { ScreenHeadingView } from '@/components/ScreenHeadingView'
+import { SCREEN_HEADINGS } from '@/lib/screen-heading'
+import { screenRequest } from '@/lib/dictionary-ui'
+import { listingUI } from '@/lib/listing-ui'
+import { FEATURE_DEFAULTS } from '@/lib/visual/features'
 import { systemMetadata } from '@/lib/site'
 export const revalidate = 60
 export function generateMetadata() {
@@ -10,40 +15,25 @@ export function generateMetadata() {
     '일상과 자연, 컬러 스터디에서 발견한 색의 장면들.',
   )
 }
-export default async function GalleryPage() {
+export default async function ListingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; page?: string; category?: string }>
+}) {
+  const request = screenRequest(await searchParams)
   const screen = await findSystemPage('gallery')
-  if (screen?.visualContent) return <SystemScreen page={screen} />
-  const payload = await cms()
-  const [galleries, categories] = await Promise.all([
-    payload.find({
-      collection: 'galleries',
-      overrideAccess: false,
-      limit: 100,
-      depth: 1,
-      sort: '-createdAt',
-    }),
-    payload.find({
-      collection: 'gallery-categories',
-      overrideAccess: false,
-      limit: 100,
-      sort: 'title',
-    }),
-  ])
+  if (screen?.visualContent)
+    return <SystemScreen page={screen} request={request} />
   return (
     <main className="shell page-main">
-      <div className="page-heading">
-        <span className="eyebrow">COLORS, COLLECTED</span>
-        <h1>장면 속에 머무는 색.</h1>
-        <p>
-          바라보고, 발견하고, 오래 기억하고 싶은 순간들.
-          <br />
-          우리의 시선이 모여 하나의 컬러 아카이브가 됩니다.
-        </p>
-        <span className="page-index">03 — GALLERY</span>
-      </div>
-      <GalleryExperience
-        galleries={galleries.docs}
-        categories={categories.docs}
+      <ScreenHeadingView {...SCREEN_HEADINGS.gallery} />
+      <FeatureServer
+        kind="GalleryFeed"
+        settings={{
+          ...FEATURE_DEFAULTS,
+          listingUI: listingUI(undefined, 'GalleryFeed'),
+        }}
+        request={request}
       />
     </main>
   )

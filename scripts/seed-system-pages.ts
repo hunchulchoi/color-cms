@@ -5,6 +5,7 @@ import { settingsFromPage } from '../src/lib/visual/legacy'
 import { createVisualConfig } from '../src/lib/visual/config'
 import { defaultHomeData } from '../src/lib/visual/home-data'
 import { dictionaryScreenData } from '../src/lib/visual/dictionary-data'
+import { listingScreenData } from '../src/lib/visual/listing-data'
 import { FEATURE_DEFAULTS } from '../src/lib/visual/features'
 import type { VisualData, VisualComponents } from '../src/lib/visual/types'
 
@@ -114,7 +115,9 @@ try {
             ? defaultHomeData()
             : key === 'dictionary'
               ? dictionaryScreenData(root)
-              : { root, content },
+              : key === 'gallery' || key === 'stories'
+                ? listingScreenData(key, root)
+                : { root, content },
         _status: 'draft',
       },
     })

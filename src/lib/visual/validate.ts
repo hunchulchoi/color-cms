@@ -11,6 +11,7 @@ import { dictionaryUI } from '../dictionary-ui'
 import { screenHeading } from '../screen-heading'
 import { quizUI } from '../quiz-ui'
 import { findCompleteQuiz } from '../quiz-completion'
+import { listingUI } from '../listing-ui'
 import { normalizeHomeLink } from './validate-home'
 
 const config = createVisualConfig()
@@ -118,6 +119,19 @@ export async function normalizeVisualData(
                 cause instanceof Error
                   ? cause.message
                   : '사전 문구를 확인하세요.',
+              )
+            }
+          } else if (
+            (type === 'GalleryFeed' || type === 'PostFeed') &&
+            name === 'listingUI'
+          ) {
+            try {
+              props[name] = listingUI(v, type)
+            } catch (cause) {
+              invalid(
+                cause instanceof Error
+                  ? cause.message
+                  : '목록 문구를 확인하세요.',
               )
             }
           } else if (type === 'Quiz' && name === 'quizUI') {
@@ -263,6 +277,30 @@ export async function normalizeVisualData(
           }
         }
         if (isFeatureType(type)) {
+          if (
+            (type === 'GalleryFeed' || type === 'PostFeed') &&
+            props.categoryOrder
+          ) {
+            if (
+              typeof props.categoryOrder !== 'string' ||
+              !/^[1-9]\d*(?:,[1-9]\d*)*$/.test(props.categoryOrder)
+            )
+              invalid('카테고리 표시 순서를 확인하세요.')
+            const order = featureIDs(props.categoryOrder)
+            if (order.length !== props.categoryOrder.split(',').length)
+              invalid('카테고리 순서에 중복되거나 잘못된 항목이 있습니다.')
+            const result = await req.payload.count({
+              collection:
+                type === 'GalleryFeed'
+                  ? 'gallery-categories'
+                  : 'post-categories',
+              req,
+              overrideAccess: false,
+              where: { id: { in: order } },
+            })
+            if (result.totalDocs !== order.length)
+              invalid('삭제된 카테고리를 표시 순서에서 제거하세요.')
+          }
           if (!Number.isSafeInteger(props.pageSize))
             invalid('페이지당 표시 개수는 정수로 입력하세요.')
           if (typeof props.query !== 'string' || props.query.length > 80)

@@ -16,6 +16,7 @@ import { SCREEN_HEADINGS } from '../screen-heading'
 import { ScreenHeadingView } from '@/components/ScreenHeadingView'
 import { homeComponents } from './home-config'
 import { QUIZ_UI, QUIZ_LABELS, type QuizUI } from '../quiz-ui'
+import { listingUI, LISTING_LABELS, type ListingUI } from '../listing-ui'
 
 const colorField: Field<string> = { type: 'text', label: '컬러 (#RRGGBB)' }
 const mediaField: Field<Media | null> = {
@@ -71,6 +72,7 @@ export function createVisualConfig(
           { label: '최신 등록순', value: 'newest' },
           { label: '오래된 등록순', value: 'oldest' },
           { label: '이름순', value: 'title' },
+          { label: '선별한 순서 (선택이 없으면 빈 목록)', value: 'selected' },
         ],
       },
       selectedIDs: {
@@ -79,6 +81,36 @@ export function createVisualConfig(
         visible: !['ColorSearch', 'Quiz'].includes(kind),
       },
       quizSlug: { type: 'text', label: '퀴즈 선택', visible: kind === 'Quiz' },
+      ...(['GalleryFeed', 'PostFeed'].includes(kind)
+        ? {
+            listingUI: {
+              type: 'object' as const,
+              label: '목록 검색·분류·상태·버튼 문구',
+              objectFields: Object.fromEntries(
+                Object.entries(LISTING_LABELS).map(([name, label]) => [
+                  name,
+                  {
+                    type: name === 'emptyText' ? 'textarea' : 'text',
+                    label,
+                    visible:
+                      kind === 'GalleryFeed' ||
+                      ![
+                        'expandLabel',
+                        'closeLabel',
+                        'previousImage',
+                        'nextImage',
+                        'dialogLabel',
+                      ].includes(name),
+                  },
+                ]),
+              ) as Record<keyof ListingUI, Field<string>>,
+            },
+            categoryOrder: {
+              type: 'text' as const,
+              label: '카테고리 표시 순서',
+            },
+          }
+        : {}),
       ...(kind === 'Quiz'
         ? {
             quizUI: {
@@ -135,6 +167,9 @@ export function createVisualConfig(
     },
     defaultProps: {
       ...FEATURE_DEFAULTS,
+      ...(kind === 'GalleryFeed' || kind === 'PostFeed'
+        ? { listingUI: listingUI(undefined, kind), categoryOrder: '' }
+        : {}),
       ...(kind === 'Quiz'
         ? {
             quizUI: { ...QUIZ_UI },

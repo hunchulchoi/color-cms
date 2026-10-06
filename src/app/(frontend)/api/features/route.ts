@@ -13,13 +13,15 @@ export async function GET(request: Request) {
   const category = params.get('category') || ''
   if (
     !isFeatureType(kind) ||
-    !['newest', 'oldest', 'title'].includes(sort) ||
+    !['newest', 'oldest', 'title', 'selected'].includes(sort) ||
     !Number.isSafeInteger(page) ||
     page < 1 ||
     !Number.isSafeInteger(pageSize) ||
     pageSize < 1 ||
     pageSize > 48 ||
-    (category && !/^[1-9]\d*$/.test(category))
+    (category &&
+      (!/^(?:0|[1-9]\d*)$/.test(category) ||
+        !Number.isSafeInteger(Number(category))))
   )
     return Response.json(
       { error: '콘텐츠 조회 설정을 확인하세요.' },
@@ -28,6 +30,7 @@ export async function GET(request: Request) {
   const selectedIDs = params.get('selectedIDs') || ''
   const query = params.get('query') || ''
   const quizSlug = params.get('quizSlug') || ''
+  const categoryOrder = params.get('categoryOrder') || ''
   if (
     selectedIDs.length > 10000 ||
     !/^(?:[1-9]\d*(?:,[1-9]\d*)*)?$/.test(selectedIDs) ||
@@ -35,7 +38,11 @@ export async function GET(request: Request) {
       featureIDs(selectedIDs).length !==
         new Set(selectedIDs.split(',')).size) ||
     query.length > 80 ||
-    quizSlug.length > 120
+    quizSlug.length > 120 ||
+    categoryOrder.length > 10000 ||
+    !/^(?:[1-9]\d*(?:,[1-9]\d*)*)?$/.test(categoryOrder) ||
+    (categoryOrder &&
+      featureIDs(categoryOrder).length !== categoryOrder.split(',').length)
   )
     return Response.json(
       { error: '콘텐츠 조회 조건을 확인하세요.' },
@@ -48,6 +55,7 @@ export async function GET(request: Request) {
     selectedIDs,
     query,
     quizSlug,
+    categoryOrder,
   }
   const result = await resolveFeature(kind, settings, page, query, category)
   return Response.json(result)

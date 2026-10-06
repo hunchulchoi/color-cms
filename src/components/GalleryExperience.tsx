@@ -4,17 +4,21 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, X } from 'lucide-react'
 import type { Gallery, GalleryCategory } from '@/payload-types'
 import { mediaObject, mediaSrc } from '@/lib/media'
+import { listingUI, listingText, type ListingUI } from '@/lib/listing-ui'
 export function GalleryExperience({
   galleries,
   categories,
   showFilters = true,
-  emptyText = '이 카테고리의 장면을 준비하고 있어요.',
+  emptyText,
+  ui,
 }: {
   galleries: Gallery[]
   categories: GalleryCategory[]
   showFilters?: boolean
   emptyText?: string
+  ui?: Partial<ListingUI>
 }) {
+  const copy = listingUI(ui)
   const [category, setCategory] = useState<number | null>(null)
   const [selected, setSelected] = useState<number | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -61,13 +65,13 @@ export function GalleryExperience({
         <div
           className="gallery-filter"
           role="group"
-          aria-label="갤러리 카테고리"
+          aria-label={copy.categoriesLabel}
         >
           <button
             aria-pressed={category === null}
             onClick={() => setCategory(null)}
           >
-            전체 <span>{galleries.length}</span>
+            {copy.allLabel} <span>{galleries.length}</span>
           </button>
           {categories.map((item) => (
             <button
@@ -78,7 +82,9 @@ export function GalleryExperience({
               {item.title}
             </button>
           ))}
-          <span className="gallery-count">{items.length}개의 장면</span>
+          <span className="gallery-count">
+            {listingText(copy.countLabel, { count: items.length })}
+          </span>
         </div>
       )}
       <div className="gallery-grid">
@@ -87,7 +93,7 @@ export function GalleryExperience({
             className="gallery-card"
             key={item.key}
             onClick={() => setSelected(index)}
-            aria-label={`${item.title} 이미지 확대`}
+            aria-label={listingText(copy.expandLabel, { title: item.title })}
           >
             <div className="gallery-image">
               <Image
@@ -109,7 +115,8 @@ export function GalleryExperience({
       </div>
       {items.length === 0 && (
         <div className="empty-state">
-          <p>{emptyText}</p>
+          <h2>{copy.emptyTitle}</h2>
+          <p>{ui?.emptyText || emptyText || copy.emptyText}</p>
         </div>
       )}
       <dialog
@@ -124,13 +131,15 @@ export function GalleryExperience({
           if (event.key === 'ArrowRight') move(1)
           if (event.key === 'ArrowLeft') move(-1)
         }}
-        aria-label={item ? `${item.title} 확대 이미지` : '확대 이미지'}
+        aria-label={
+          item ? `${item.title} — ${copy.dialogLabel}` : copy.dialogLabel
+        }
       >
         <button
           className="modal-close"
           autoFocus
           onClick={() => setSelected(null)}
-          aria-label="확대 이미지 닫기"
+          aria-label={copy.closeLabel}
         >
           <X />
         </button>
@@ -168,10 +177,10 @@ export function GalleryExperience({
               </span>
             </div>
             <div className="modal-navigation">
-              <button onClick={() => move(-1)} aria-label="이전 이미지">
+              <button onClick={() => move(-1)} aria-label={copy.previousImage}>
                 <ArrowLeft />
               </button>
-              <button onClick={() => move(1)} aria-label="다음 이미지">
+              <button onClick={() => move(1)} aria-label={copy.nextImage}>
                 <ArrowRight />
               </button>
             </div>

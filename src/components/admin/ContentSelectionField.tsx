@@ -1,7 +1,13 @@
 'use client'
 import { useEffect, useId, useState } from 'react'
 
-type Collection = 'dictionary' | 'pages' | 'galleries' | 'quiz-questions'
+type Collection =
+  | 'dictionary'
+  | 'pages'
+  | 'galleries'
+  | 'quiz-questions'
+  | 'post-categories'
+  | 'gallery-categories'
 export function ContentSelectionField({
   value,
   onChange,
@@ -34,9 +40,10 @@ export function ContentSelectionField({
           depth: '0',
           limit: '100',
           page: String(page),
-          'where[_status][equals]': 'published',
           sort: collection === 'dictionary' ? 'term' : 'title',
         })
+        if (!['post-categories', 'gallery-categories'].includes(collection))
+          params.set('where[_status][equals]', 'published')
         if (collection === 'pages')
           params.set('where[pageType][equals]', 'post')
         const response = await fetch(`/api/${collection}?${params}`, {
@@ -68,6 +75,9 @@ export function ContentSelectionField({
       })
     return () => controller.abort()
   }, [collection, refresh, single])
+  const categoryOrder = ['post-categories', 'gallery-categories'].includes(
+    collection,
+  )
   const selected = value.split(',').filter(Boolean)
   const move = (index: number, direction: number) => {
     const next = [...selected]
@@ -79,7 +89,11 @@ export function ContentSelectionField({
   return (
     <div className="editor-category-field">
       <label htmlFor={id}>
-        {single ? '공개 퀴즈 선택' : '선별할 공개 콘텐츠 검색'}
+        {categoryOrder
+          ? '카테고리 표시 순서 검색'
+          : single
+            ? '공개 퀴즈 선택'
+            : '선별할 공개 콘텐츠 검색'}
       </label>
       {single ? (
         <select
@@ -104,9 +118,11 @@ export function ContentSelectionField({
             onChange={(event) => setQuery(event.target.value)}
           />
           <p>
-            {ordered
-              ? '수동 선정은 아래 선택 순서로 표시합니다. 선택이 없으면 빈 목록 안내를 표시합니다. 공개 항목만 추가할 수 있습니다.'
-              : '선택이 없으면 전체 공개 콘텐츠를 표시합니다.'}
+            {categoryOrder
+              ? '선택한 분류를 아래 순서대로 먼저 표시합니다. 선택하지 않은 분류와 새 분류는 이름순으로 뒤에 이어집니다.'
+              : ordered
+                ? '수동 선정은 아래 선택 순서로 표시합니다. 선택이 없으면 빈 목록 안내를 표시합니다. 공개 항목만 추가할 수 있습니다.'
+                : '선택이 없으면 전체 공개 콘텐츠를 표시합니다.'}
           </p>
           {ordered && (
             <ol className="home-selected-list">

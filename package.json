@@ -22,6 +22,7 @@
     "seed:demo": "payload run scripts/seed-demo.ts",
     "seed:home": "payload run scripts/seed-home.ts",
     "seed:dictionary": "payload run scripts/seed-dictionary.ts",
+    "seed:listings": "payload run scripts/seed-listings.ts",
     "seed:screens": "payload run scripts/seed-system-pages.ts",
     "seed:site": "payload run scripts/seed-site-settings.ts",
     "seed:navigation": "payload run scripts/seed-navigation.ts",
