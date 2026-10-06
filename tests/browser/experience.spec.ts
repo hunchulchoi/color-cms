@@ -80,19 +80,28 @@ test('all eight quiz paths resolve and result URLs are shareable', async ({
       await expect(page.locator('.result-copy h2')).toHaveText(expected[q1][q2])
       await page.reload()
       await expect(page.locator('.result-copy h2')).toHaveText(expected[q1][q2])
+      const title = await page.title()
+      expect(title).toContain(`나의 컬러는 ${expected[q1][q2]}`)
       await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
         'content',
-        `나의 컬러는 ${expected[q1][q2]}`,
+        title,
+      )
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+        'content',
+        await page.locator('.result-copy p').innerText(),
       )
     }
   }
   const imageURL = await page
     .locator('meta[property="og:image"]')
     .getAttribute('content')
-  expect(imageURL).toContain('127.0.0.1:3100')
+  expect(imageURL).toContain('/api/quiz/share?')
   const image = await page.request.get(imageURL!)
   expect(image.status()).toBe(200)
   expect(image.headers()['content-type']).toContain('image/png')
+  const bytes = await image.body()
+  expect(bytes.readUInt32BE(16)).toBe(1200)
+  expect(bytes.readUInt32BE(20)).toBe(630)
 })
 
 test('gallery filters, modal navigation and keyboard close', async ({

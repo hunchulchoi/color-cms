@@ -3,9 +3,12 @@ import type {
   Gallery,
   GalleryCategory,
   Page,
+  Media,
 } from '@/payload-types'
 import type { DictionaryUI } from '../dictionary-ui'
+import type { QuizUI } from '../quiz-ui'
 import type { QuizModel } from '@/lib/quiz'
+import type { VisualData } from './types'
 
 export const FEATURE_TYPES = [
   'ColorSearch',
@@ -25,6 +28,11 @@ export type FeatureSettings = {
   query: string
   quizSlug: string
   dictionaryUI?: DictionaryUI
+  quizUI?: QuizUI
+  quizIntroImage?: Media | null
+  quizCalculatingImage?: Media | null
+  quizResultImage?: Media | null
+  quizShareImage?: Media | null
 }
 export type FeatureData = {
   kind: FeatureType
@@ -50,6 +58,24 @@ export const FEATURE_DEFAULTS: FeatureSettings = {
 }
 export function isFeatureType(value: unknown): value is FeatureType {
   return FEATURE_TYPES.some((type) => type === value)
+}
+export function findFeatureSettings(
+  data: VisualData | undefined,
+  kind: FeatureType,
+): FeatureSettings | undefined {
+  function visit(content: VisualData['content']): FeatureSettings | undefined {
+    for (const item of content) {
+      if (isFeatureType(item.type) && item.type === kind)
+        return item.props as FeatureSettings
+      if (item.type === 'Columns') {
+        const found =
+          visit(item.props.left as VisualData['content']) ||
+          visit(item.props.right as VisualData['content'])
+        if (found) return found
+      }
+    }
+  }
+  return data ? visit(data.content) : undefined
 }
 export function featureIDs(value: string): number[] {
   return [...new Set(value.split(',').filter(Boolean).map(Number))].filter(

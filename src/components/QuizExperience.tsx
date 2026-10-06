@@ -5,14 +5,25 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Check, RotateCcw } from 'lucide-react'
 import type { QuizModel } from '@/lib/quiz'
 import { resultPath } from '@/lib/quiz'
+import Image from 'next/image'
+import type { Media } from '@/payload-types'
+import { mediaSrc } from '@/lib/media'
+import { quizUI, quizText, type QuizUI } from '@/lib/quiz-ui'
 type Step = 'intro' | 'q1' | 'q2' | 'calculating'
 export function QuizExperience({
   quiz,
   embedded = false,
+  ui,
+  introImage,
+  calculatingImage,
 }: {
   quiz: QuizModel
   embedded?: boolean
+  ui?: Partial<QuizUI>
+  introImage?: Media | null
+  calculatingImage?: Media | null
 }) {
+  const copy = quizUI(ui)
   const Container = embedded ? 'section' : 'main'
   const router = useRouter()
   const reducedMotion = useReducedMotion()
@@ -54,11 +65,11 @@ export function QuizExperience({
     <Container className="quiz-main">
       <div className="shell quiz-shell">
         <div className="quiz-topline">
-          <span className="eyebrow">FIND YOUR COLOR</span>
+          <span className="eyebrow">{copy.eyebrow}</span>
           {step !== 'intro' && (
             <button className="icon-text" onClick={restart}>
               <RotateCcw size={14} />
-              처음부터
+              {copy.restartLabel}
             </button>
           )}
         </div>
@@ -76,54 +87,76 @@ export function QuizExperience({
           >
             {step === 'intro' ? (
               <>
-                <div className="quiz-orbit" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                  <span>
-                    YOU
-                    <br />
-                    IN COLOR
-                  </span>
-                </div>
+                {introImage ? (
+                  <Image
+                    className="quiz-intro-image"
+                    src={mediaSrc(introImage)}
+                    alt={introImage.alt}
+                    width={introImage.width || 500}
+                    height={introImage.height || 500}
+                  />
+                ) : (
+                  <div className="quiz-orbit" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                    <span style={{ whiteSpace: 'pre-line' }}>
+                      {copy.orbitText}
+                    </span>
+                  </div>
+                )}
                 <div className="quiz-intro-copy">
-                  <span className="number-label">
-                    TWO QUESTIONS. ONE COLOR.
-                  </span>
-                  <h1>
-                    지금의 당신은,
-                    <br />
-                    어떤 색인가요?
-                  </h1>
-                  <p>
-                    가장 마음이 가는 장면을 골라보세요.
-                    <br />두 번의 작은 선택 끝에, 당신을 닮은 색이 기다립니다.
+                  <span className="number-label">{copy.introEyebrow}</span>
+                  {embedded ? (
+                    <h2 style={{ whiteSpace: 'pre-line' }}>
+                      {copy.introTitle}
+                    </h2>
+                  ) : (
+                    <h1 style={{ whiteSpace: 'pre-line' }}>
+                      {copy.introTitle}
+                    </h1>
+                  )}
+                  <p style={{ whiteSpace: 'pre-line' }}>
+                    {copy.introDescription}
                   </p>
                   <button className="button" onClick={() => setStep('q1')}>
-                    나의 컬러 찾기 <ArrowRight size={17} />
+                    {copy.startLabel} <ArrowRight size={17} />
                   </button>
-                  <span className="quiz-note">
-                    약 30초 · 정답 없는 취향의 기록
-                  </span>
+                  <span className="quiz-note">{copy.introNote}</span>
                 </div>
               </>
             ) : step === 'calculating' ? (
               <div className="quiz-calculating" role="status">
+                {calculatingImage && (
+                  <Image
+                    className="quiz-calculating-image"
+                    src={mediaSrc(calculatingImage)}
+                    alt={calculatingImage.alt}
+                    width={calculatingImage.width || 300}
+                    height={calculatingImage.height || 200}
+                  />
+                )}
                 <div className="color-loader" aria-hidden="true">
                   <i />
                   <i />
                   <i />
                 </div>
                 <h2 ref={heading} tabIndex={-1}>
-                  당신의 장면을 색으로 담고 있어요.
+                  {copy.calculatingTitle}
                 </h2>
-                <p>서로 다른 선택이 만나, 하나의 색이 됩니다.</p>
+                <p style={{ whiteSpace: 'pre-line' }}>
+                  {copy.calculatingDescription}
+                </p>
               </div>
             ) : (
               <>
                 <div className="quiz-progress">
-                  <span>QUESTION {step === 'q1' ? '01' : '02'} / 02</span>
+                  <span>
+                    {quizText(copy.progressLabel, {
+                      step: step === 'q1' ? '01' : '02',
+                    })}
+                  </span>
                   <div>
                     <i style={{ width: step === 'q1' ? '50%' : '100%' }} />
                   </div>
@@ -138,15 +171,13 @@ export function QuizExperience({
                     }}
                   >
                     <ArrowLeft size={14} />
-                    이전 질문
+                    {copy.previousLabel}
                   </button>
                 )}
                 <h1 ref={heading} tabIndex={-1}>
                   {step === 'q1' ? quiz.prompt : branch?.q2Prompt}
                 </h1>
-                <p className="quiz-instruction">
-                  생각보다 감각을 따라, 하나를 선택해주세요.
-                </p>
+                <p className="quiz-instruction">{copy.instruction}</p>
                 <div className="quiz-options">
                   {(step === 'q1' ? quiz.options : branch?.q2Options || []).map(
                     (option, index) => {
@@ -186,9 +217,7 @@ export function QuizExperience({
             )}
           </motion.section>
         </AnimatePresence>
-        <p className="quiz-disclaimer">
-          이 퀴즈는 컬러 취향을 탐색하는 가벼운 경험입니다.
-        </p>
+        <p className="quiz-disclaimer">{copy.disclaimer}</p>
       </div>
     </Container>
   )

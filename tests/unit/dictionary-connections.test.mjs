@@ -91,6 +91,20 @@ test('detail UI uses published dictionary settings and falls back when missing',
   }
   assert.equal((await findDictionaryUI()).detailEyebrow, '운영자 안내')
   assert.equal((await findDictionaryUI()).returnLabel, '사전으로')
+  globalThis.dictionaryScreen = {
+    visualContent: {
+      content: [
+        {
+          type: 'Columns',
+          props: {
+            left: globalThis.dictionaryScreen.visualContent.content,
+            right: [],
+          },
+        },
+      ],
+    },
+  }
+  assert.equal((await findDictionaryUI()).detailEyebrow, '운영자 안내')
   globalThis.dictionaryScreen = null
   assert.equal(
     (await findDictionaryUI()).detailEyebrow,

@@ -9,6 +9,7 @@ import { featureIDs, isFeatureType } from './features'
 import { isHomeType, type HomeBase } from './home'
 import { dictionaryUI } from '../dictionary-ui'
 import { screenHeading } from '../screen-heading'
+import { quizUI } from '../quiz-ui'
 import { normalizeHomeLink } from './validate-home'
 
 const config = createVisualConfig()
@@ -118,10 +119,31 @@ export async function normalizeVisualData(
                   : '사전 문구를 확인하세요.',
               )
             }
-          } else if (name === 'media' || name === 'image') {
+          } else if (type === 'Quiz' && name === 'quizUI') {
+            try {
+              props[name] = quizUI(v)
+            } catch (cause) {
+              invalid(
+                cause instanceof Error
+                  ? cause.message
+                  : '퀴즈 문구를 확인하세요.',
+              )
+            }
+          } else if (
+            name === 'media' ||
+            name === 'image' ||
+            (type === 'Quiz' &&
+              [
+                'quizIntroImage',
+                'quizCalculatingImage',
+                'quizResultImage',
+                'quizShareImage',
+              ].includes(name))
+          ) {
             props[name] = await media(v)
             if (
-              (type === 'Hero' ||
+              (type === 'Quiz' ||
+                type === 'Hero' ||
                 type === 'ScreenHeading' ||
                 isHomeType(type)) &&
               record(props[name]) &&

@@ -6,6 +6,8 @@ import { GalleryExperience } from './GalleryExperience'
 import { QuizExperience } from './QuizExperience'
 import { StoryCard } from './StoryCard'
 import type { ScreenRequest } from '@/lib/dictionary-ui'
+import { quizUI } from '@/lib/quiz-ui'
+import Link from 'next/link'
 import {
   featureParameters,
   type FeatureType,
@@ -32,6 +34,7 @@ export function FeatureElement({
   const [busy, setBusy] = useState(!initial)
   const [error, setError] = useState('')
   const inputID = useId()
+  const quizCopy = quizUI(settings.quizUI)
   const parameters = featureParameters(
     kind,
     settings,
@@ -177,9 +180,22 @@ export function FeatureElement({
       )}
       {data?.kind === 'Quiz' &&
         (data.quiz ? (
-          <QuizExperience key={data.quiz.slug} quiz={data.quiz} embedded />
+          <QuizExperience
+            key={data.quiz.slug}
+            quiz={data.quiz}
+            embedded
+            ui={settings.quizUI}
+            introImage={settings.quizIntroImage}
+            calculatingImage={settings.quizCalculatingImage}
+          />
         ) : (
-          <p className="empty-state">{settings.emptyText}</p>
+          <div className="empty-state">
+            <h2>{quizCopy.emptyTitle}</h2>
+            <p>{quizCopy.emptyDescription}</p>
+            <Link className="button" href="/dictionary">
+              {quizCopy.emptyButton}
+            </Link>
+          </div>
         ))}
       {data &&
         !['ColorSearch', 'Quiz', 'GalleryFeed'].includes(kind) &&

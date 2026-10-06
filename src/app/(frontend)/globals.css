@@ -2364,3 +2364,26 @@ p {
   height: auto;
   margin-top: 1.5rem;
 }
+
+.quiz-intro-image {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  object-fit: contain;
+}
+.quiz-calculating-image {
+  width: min(100%, 300px);
+  height: auto;
+  margin-bottom: 24px;
+}
+.quiz-result-image {
+  width: 100%;
+  height: auto;
+  margin: 24px 0;
+}
+.quiz-intro-copy h2 {
+  font: inherit;
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+}

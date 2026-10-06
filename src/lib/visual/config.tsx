@@ -15,6 +15,7 @@ import {
 import { SCREEN_HEADINGS } from '../screen-heading'
 import { ScreenHeadingView } from '@/components/ScreenHeadingView'
 import { homeComponents } from './home-config'
+import { QUIZ_UI, QUIZ_LABELS, type QuizUI } from '../quiz-ui'
 
 const colorField: Field<string> = { type: 'text', label: '컬러 (#RRGGBB)' }
 const mediaField: Field<Media | null> = {
@@ -38,6 +39,16 @@ export function createVisualConfig(
   media: Field<Media | null> = mediaField,
   color: Field<string> = colorField,
 ): VisualConfig {
+  const optionalMedia = (label: string): Field<Media | null | undefined> => {
+    if (media.type !== 'custom')
+      return { ...media, label } as Field<Media | null | undefined>
+    const field = { ...media, label }
+    return {
+      ...field,
+      render: ({ value, onChange, ...props }) =>
+        field.render({ ...props, field, value: value ?? null, onChange }),
+    }
+  }
   const feature = (
     kind: FeatureType,
     label: string,
@@ -68,6 +79,36 @@ export function createVisualConfig(
         visible: !['ColorSearch', 'Quiz'].includes(kind),
       },
       quizSlug: { type: 'text', label: '퀴즈 선택', visible: kind === 'Quiz' },
+      ...(kind === 'Quiz'
+        ? {
+            quizUI: {
+              type: 'object' as const,
+              label: '퀴즈 시작·질문·분석·결과·공유 문구',
+              objectFields: Object.fromEntries(
+                Object.entries(QUIZ_LABELS).map(([name, label]) => [
+                  name,
+                  {
+                    type:
+                      name.endsWith('Description') ||
+                      [
+                        'introTitle',
+                        'orbitText',
+                        'calculatingTitle',
+                        'resultTitle',
+                      ].includes(name)
+                        ? 'textarea'
+                        : 'text',
+                    label,
+                  },
+                ]),
+              ) as Record<keyof QuizUI, Field<string>>,
+            },
+            quizIntroImage: optionalMedia('퀴즈 시작 이미지 (선택)'),
+            quizCalculatingImage: optionalMedia('분석 이미지 (선택)'),
+            quizResultImage: optionalMedia('결과 배너 (선택)'),
+            quizShareImage: optionalMedia('결과 공유 카드 이미지 (선택)'),
+          }
+        : {}),
       ...(kind === 'ColorSearch'
         ? {
             dictionaryUI: {
@@ -94,6 +135,15 @@ export function createVisualConfig(
     },
     defaultProps: {
       ...FEATURE_DEFAULTS,
+      ...(kind === 'Quiz'
+        ? {
+            quizUI: { ...QUIZ_UI },
+            quizIntroImage: null,
+            quizCalculatingImage: null,
+            quizResultImage: null,
+            quizShareImage: null,
+          }
+        : {}),
       ...(kind === 'ColorSearch' ? { dictionaryUI: { ...DICTIONARY_UI } } : {}),
     },
     render: (settings) => <FeatureElement kind={kind} settings={settings} />,
