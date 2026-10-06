@@ -1,0 +1,331 @@
+/* Scoped to the Payload layout; the public site and visual editor keep their styles. */
+.admin-quick-start {
+  margin: 0 0 24px;
+}
+
+.admin-quick-start__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.admin-quick-start__header h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  letter-spacing: -0.04em;
+}
+
+.admin-quick-start__header p {
+  margin: 0;
+  color: var(--theme-elevation-600);
+  font-size: 13px;
+}
+
+.admin-site-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 8px;
+  padding: 9px 12px;
+  text-decoration: none;
+  font-size: 12px;
+}
+
+.admin-screen-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-screen-card {
+  --preview-bg: #f1ebe2;
+  --preview-accent: #a59176;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 10px;
+  overflow: hidden;
+  text-decoration: none;
+  background: var(--theme-elevation-0);
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.admin-screen-card:hover {
+  border-color: var(--theme-elevation-500);
+  box-shadow: 0 3px 12px #0000000a;
+}
+
+.admin-screen-card:focus-visible,
+.admin-site-link:focus-visible,
+.admin-page-links a:focus-visible {
+  outline: 2px solid var(--theme-elevation-800);
+  outline-offset: 3px;
+}
+
+.admin-screen-card--dictionary {
+  --preview-bg: #f4e8e9;
+  --preview-accent: #ba7e87;
+}
+
+.admin-screen-card--my-color {
+  --preview-bg: #ece9f4;
+  --preview-accent: #9584b3;
+}
+
+.admin-screen-card--gallery {
+  --preview-bg: #e8efeb;
+  --preview-accent: #7d9e8b;
+}
+
+.admin-screen-card--stories {
+  --preview-bg: #e7edf3;
+  --preview-accent: #839bb1;
+}
+
+.admin-screen-card__preview {
+  height: 88px;
+  padding: 12px 18px 0;
+  background: var(--preview-bg);
+}
+
+.admin-screen-card__browser {
+  display: flex;
+  gap: 3px;
+  height: 13px;
+  align-items: center;
+  border-radius: 5px 5px 0 0;
+  padding: 0 7px;
+  background: #ffffffb3;
+}
+
+.admin-screen-card__browser i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--preview-accent);
+}
+
+.admin-screen-card__art {
+  height: 63px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  padding: 10px;
+  background: #ffffff70;
+}
+
+.admin-screen-card__art span {
+  border-radius: 3px;
+  background: var(--preview-accent);
+}
+
+.admin-screen-card__art span:nth-child(2) {
+  opacity: 0.75;
+}
+
+.admin-screen-card__art span:nth-child(3) {
+  opacity: 0.5;
+}
+
+.admin-screen-card__art span:nth-child(4) {
+  opacity: 0.3;
+}
+
+.admin-screen-card--home .admin-screen-card__art {
+  grid-template-columns: 1.4fr 1fr;
+  grid-template-rows: repeat(3, 1fr);
+}
+
+.admin-screen-card--home .admin-screen-card__art span:first-child {
+  grid-row: span 3;
+  background: linear-gradient(135deg, #d7b496, #798d80);
+}
+
+.admin-screen-card--my-color .admin-screen-card__art,
+.admin-screen-card--gallery .admin-screen-card__art {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.admin-screen-card--stories .admin-screen-card__art {
+  grid-template-columns: 1fr 2fr;
+}
+
+.admin-screen-card__label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 12px 0;
+  font-size: 14px;
+}
+
+.admin-screen-card > p {
+  padding: 0 12px 12px;
+  margin: 5px 0 0;
+  color: var(--theme-elevation-600);
+  font-size: 11px;
+}
+
+/* Keep native permission checks, create buttons and document locks. */
+.dashboard .collections__wrap {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.dashboard .collections__group {
+  padding: 16px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 10px;
+  gap: 12px;
+  background: var(--theme-elevation-0);
+}
+
+.dashboard .collections__label {
+  font-size: 15px;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+.dashboard .collections__card-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.dashboard .collections__card-list .card {
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: 6px;
+}
+
+.dashboard .collections__card-list .card h3 {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.nav .nav-group {
+  margin-bottom: 14px;
+}
+
+.nav .nav-group__toggle {
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.nav .nav__link {
+  padding-top: 5px;
+  padding-bottom: 5px;
+  font-size: 13px;
+}
+
+.admin-page-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.admin-page-links a {
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.admin-page-links a:hover {
+  background: var(--theme-elevation-100);
+}
+
+.admin-color-field {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.admin-color-field__picker {
+  width: 48px;
+  height: 40px;
+  margin-top: 25px;
+  padding: 3px;
+  background: var(--theme-elevation-0);
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.admin-color-field__picker:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.admin-color-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.admin-color-cell__swatch {
+  width: 24px;
+  height: 24px;
+  border: 1px solid #00000020;
+  border-radius: 5px;
+}
+
+@media (max-width: 1100px) {
+  .admin-screen-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dashboard .collections__wrap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .admin-quick-start__header {
+    align-items: flex-start;
+  }
+
+  .admin-quick-start__header h1 {
+    font-size: 22px;
+  }
+
+  .admin-screen-grid,
+  .dashboard .collections__wrap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .dashboard .collections__group {
+    padding: 12px;
+  }
+
+  .admin-screen-card__preview {
+    height: 72px;
+    padding: 8px 12px 0;
+  }
+
+  .admin-screen-card__art {
+    height: 51px;
+  }
+}
+
+@media (max-width: 440px) {
+  .admin-quick-start__header {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .dashboard .collections__wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

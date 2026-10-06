@@ -31,6 +31,7 @@ export default buildConfig({
     user: 'users',
     components: {
       beforeLogin: ['/components/admin/DemoLoginButton#DemoLoginButton'],
+      beforeDashboard: ['/components/admin/AdminQuickStart#AdminQuickStart'],
     },
     timezones: {
       defaultTimezone: 'Asia/Seoul',

@@ -133,21 +133,28 @@ export const SiteSettings: GlobalConfig = {
           '배경·본문·버튼과 강조색만 바꿀 수 있습니다. 개별 콘텐츠 요소에 지정한 색은 해당 요소 설정을 따릅니다.',
       },
       fields: [
-        ...(
-          [
-            ['backgroundColor', '배경색'],
-            ['textColor', '본문색'],
-            ['accentColor', '강조색'],
-          ] as const
-        ).map(([name, label]) => ({
-          name,
-          label,
-          type: 'text' as const,
-          required: true,
-          defaultValue: defaults.theme[name],
-          validate: (value: unknown) =>
-            value ? hexValidator(value) : '#RRGGBB 색상을 입력하세요.',
-        })),
+        {
+          type: 'row',
+          fields: (
+            [
+              ['backgroundColor', '배경색'],
+              ['textColor', '본문색'],
+              ['accentColor', '강조색'],
+            ] as const
+          ).map(([name, label]) => ({
+            name,
+            label,
+            type: 'text' as const,
+            required: true,
+            defaultValue: defaults.theme[name],
+            admin: {
+              width: '33.333%',
+              components: { Field: '/components/admin/ColorField#ColorField' },
+            },
+            validate: (value: unknown) =>
+              value ? hexValidator(value) : '#RRGGBB 색상을 입력하세요.',
+          })),
+        },
       ],
     },
   ],

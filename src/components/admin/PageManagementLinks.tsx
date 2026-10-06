@@ -5,15 +5,7 @@ const listPath = (pageType: string) =>
 
 export function PageManagementLinks() {
   return (
-    <nav
-      aria-label="페이지와 포스트 관리"
-      style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: '1rem',
-        marginBottom: '1.5rem',
-      }}
-    >
+    <nav aria-label="페이지와 포스트 관리" className="admin-page-links">
       <Link href="/admin/collections/pages?where[systemKey][equals]=home">
         홈 편집
       </Link>
