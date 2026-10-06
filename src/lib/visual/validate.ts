@@ -10,6 +10,7 @@ import { isHomeType, type HomeBase } from './home'
 import { dictionaryUI } from '../dictionary-ui'
 import { screenHeading } from '../screen-heading'
 import { quizUI } from '../quiz-ui'
+import { findCompleteQuiz } from '../quiz-completion'
 import { normalizeHomeLink } from './validate-home'
 
 const config = createVisualConfig()
@@ -312,18 +313,13 @@ export async function normalizeVisualData(
               )
           }
           if (type === 'Quiz' && props.quizSlug) {
-            const result = await req.payload.count({
-              collection: 'quiz-questions',
-              overrideAccess: false,
+            const result = await findCompleteQuiz(
+              req.payload,
+              String(props.quizSlug),
               req,
-              where: {
-                and: [
-                  { slug: { equals: props.quizSlug } },
-                  { _status: { equals: 'published' } },
-                ],
-              },
-            })
-            if (!result.totalDocs) invalid('발행된 퀴즈를 선택하세요.')
+            )
+            if (!result)
+              invalid('모든 분기와 결과가 발행된 완성 퀴즈를 선택하세요.')
           }
         }
         return { type, props }
@@ -415,6 +411,8 @@ export function validatePublishedContent(data: VisualData): void {
       if (item.type === 'ScreenHeading' && !item.props.headline.trim())
         invalid('기능 화면 제목을 입력한 뒤 발행하세요.')
       if (item.type === 'HomeHero') homeHeroCount++
+      if (item.type === 'Quiz' && !item.props.quizSlug.trim())
+        invalid('운영할 완성 퀴즈를 선택한 뒤 발행하세요.')
       if (
         item.type === 'HomeHero' &&
         (!item.props.headline.trim() ||

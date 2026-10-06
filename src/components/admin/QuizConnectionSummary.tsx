@@ -8,6 +8,7 @@ import {
   type AuthoringOption,
 } from '@/lib/quiz-authoring'
 import { loadQuizBranches } from '@/lib/quiz-admin-data'
+import { QuizCloneButton } from './QuizCloneButton'
 
 export function QuizConnectionSummary() {
   const { id } = useDocumentInfo()
@@ -90,6 +91,7 @@ export function QuizConnectionSummary() {
         첫 질문은 4~7개 선택지, 두 번째 질문은 최소 2개 선택지를 사용합니다.
         공개 연결 완료 상태여야 운영 퀴즈로 사용할 수 있습니다.
       </p>
+      {id && <QuizCloneButton id={id} />}
     </section>
   )
 }

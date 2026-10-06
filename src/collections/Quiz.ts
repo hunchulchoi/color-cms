@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { APIError } from 'payload'
+import { readyQuizzes } from '../endpoints/ready-quizzes'
+import { cloneQuiz } from '../endpoints/clone-quiz'
 import { contentAccess } from '../access/content'
 import { slugField } from '../fields/shared'
 import {
@@ -27,6 +29,8 @@ const optionKey = {
 }
 export const QuizQuestions: CollectionConfig = {
   slug: 'quiz-questions',
+  endpoints: [readyQuizzes, cloneQuiz],
+  disableDuplicate: true,
   labels: { singular: '첫 번째 질문', plural: '첫 번째 질문' },
   admin: { useAsTitle: 'title', group: '나의 컬러 찾기' },
   access: contentAccess,

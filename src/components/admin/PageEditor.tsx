@@ -33,6 +33,7 @@ import { PageCategoryField } from './PageCategoryField'
 import { HomeLinkField } from './HomeLinkField'
 import { HomeCategoryField } from './HomeCategoryField'
 import { ContentSelectionField } from './ContentSelectionField'
+import { CompletedQuizSelect } from './CompletedQuizSelect'
 import {
   PAGE_TYPE_OPTIONS,
   SYSTEM_PAGES,
@@ -95,12 +96,7 @@ for (const [kind, collection] of [
 config.components.Quiz.fields!.quizSlug = {
   type: 'custom',
   render: ({ value, onChange }) => (
-    <ContentSelectionField
-      collection="quiz-questions"
-      value={value}
-      onChange={onChange}
-      single
-    />
+    <CompletedQuizSelect value={value} onChange={onChange} />
   ),
 }
 for (const kind of ['HomeHero', 'HomeCollection', 'HomePromotion'] as const) {

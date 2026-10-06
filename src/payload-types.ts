@@ -323,7 +323,7 @@ export interface QuizQuestion {
   prompt: string;
   options: {
     /**
-     * 영문·숫자·하이픈으로 지정합니다. 분기 연결 후에는 유지하세요.
+     * 연결 키는 저장 시 자동 생성되고 기존 선택지는 유지합니다.
      */
     optionKey: string;
     label: string;
@@ -341,11 +341,14 @@ export interface QuizQuestion {
 export interface QuizRule {
   id: number;
   question: number | QuizQuestion;
+  /**
+   * 첫 번째 질문을 선택한 뒤 선택지 이름으로 연결하세요.
+   */
   q1OptionKey: string;
   q2Prompt: string;
   q2Options: {
     /**
-     * 영문·숫자·하이픈으로 지정합니다. 분기 연결 후에는 유지하세요.
+     * 연결 키는 저장 시 자동 생성되고 기존 선택지는 유지합니다.
      */
     optionKey: string;
     label: string;
