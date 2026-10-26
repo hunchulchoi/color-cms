@@ -176,3 +176,12 @@ docker compose --env-file /private/tmp/color-cms-integration.env -f infra/compos
 `pnpm test:admin-ui`는 데모 로그인이 활성화된 개발 서버와 로컬 Chrome이 필요하다. 1440px/390px에서 메뉴 행 배치·기존 메뉴 수·색상 선택기의 양방향 연동·빈 값/잘못된 코드 보존·사전 목록 견본·공통 색상 선택기·가로 넘침·브라우저 오류를 검사한다. 폼 변경은 저장하지 않는다. 스크린샷은 `output/playwright/`에 저장하며 Git에서 제외한다.
 
 검수 결과: 위 Chrome 회귀 검사, 단위 테스트 74개, 타입 검사, 변경 코드 lint 및 포맷 검사가 통과했다. Plane `WK158859-74`로 등록하고 기존 M10 모듈에 연결했다. 이번 GUI 개선으로 M10 전체 인수 검수가 완료되는 것은 아니며, 기존 잔여 검수와 모듈 상태는 유지한다.
+
+
+## 2026-10-26 보안 런타임 및 의존성
+
+- Node.js 22.23.4와 Next.js 16.4.3을 사용한다. Payload 3.90.2의 공식 peer 범위는 Next.js 15.5를 제외하므로, 보안 패치가 있는 지원 버전 16으로 전환했다. 기존 번들러를 유지하기 위해 개발·배포 빌드에 `--webpack`을 명시한다. 라우트의 params/searchParams는 이미 Promise API를 사용한다.
+- sharp 0.35.5, Monaco의 DOMPurify 3.4.17, Payload의 undici 7.30.1을 적용한다. sharp의 제거된 구식 API는 프로젝트에서 사용하지 않는다.
+- Lexical/Puck의 HTML 변환은 Happy DOM 21.0.4로 제한해 보안 패치를 적용한다. TipTap HTML 3.31.4의 upstream peer 범위는 여전히 Happy DOM 20이므로, 이 소비자 한 곳에만 명시적인 peer 허용 예외를 두었다. 공식 지원 범위라는 의미는 아니다.
+- 실제 배포 이미지의 Lexical 0.50.0과 Puck/TipTap HTML 변환 경로에서 한국어 문단·굵은 글꼴의 HTML 왕복 변환을 확인했다. Happy DOM 21의 외부 CSS·iframe 로드는 기본 비활성화이며, 서버 HTML 변환의 외부 리소스 로드에 의존하지 않는다. 예외는 upstream이 보안 버전을 허용하면 제거한다.
+- 전체 Next.js 빌드와 운영 HTTP 상태 확인은 보안 이미지 재배포에서 검증한다.
