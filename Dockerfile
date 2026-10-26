@@ -1,14 +1,14 @@
 # Production image for the Portainer stack (docker-compose.yml).
 # The local compose.yaml overrides CMD with `pnpm dev`; on the host, run
 # `pnpm dev` directly per docs/05-local-development.md.
-FROM node:22-bookworm-slim AS deps
+FROM node:22.23.4-bookworm-slim AS deps
 WORKDIR /app
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 RUN corepack enable && corepack prepare pnpm@10.30.3 --activate
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
-FROM node:22-bookworm-slim AS build
+FROM node:22.23.4-bookworm-slim AS build
 WORKDIR /app
 # ISR 페이지가 빌드 타임 prerender에서 실제 DB를 읽는다. compose가
 # build.network: host와 실제 값을 args로 넘긴다 (미지정 시 더미 값 — 빌드 실패).
@@ -29,7 +29,7 @@ COPY . .
 # 호스트 주소로 치환한 뒤 빌드한다.
 RUN export DATABASE_URL="$(printf '%s' "$DATABASE_URL" | sed 's#@postgres:#@127.0.0.1:#; s#@minio:#@127.0.0.1:#')" && pnpm build
 
-FROM node:22-bookworm-slim AS run
+FROM node:22.23.4-bookworm-slim AS run
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
 RUN corepack enable && corepack prepare pnpm@10.30.3 --activate
